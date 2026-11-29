@@ -3626,3 +3626,105 @@ body.tl-full { overflow: hidden; }
 .mc-why > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 .mc-why[open] > summary { margin-bottom: 8px; }
 .cc-reset .link { margin: 0; padding: 6px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .8rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ========== トロッコゲーム:デザインの作り直し(ステージ・フィーバー・ランク) ========== */
+/* 遊ぶ画面の上のパネル:ゲームらしい濃い色のガラス */
+.trk-hud, .trk-prog, .trk-time { background: rgba(15, 23, 42, .8); color: #f8fafc; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.trk-time { box-shadow: 0 8px 18px rgba(2, 6, 23, .25); }
+.trk-pts { color: #cbd5e1; } .trk-pts b { color: #fff; font-variant-numeric: tabular-nums; }
+.trk-hbtn { background: rgba(255, 255, 255, .1); color: #f8fafc; border-color: rgba(255, 255, 255, .35); }
+.trk-hbtn:hover, .trk-hbtn:focus-visible { background: rgba(255, 255, 255, .2); }
+.trk-prog-t small { color: #94a3b8; }
+.trk-bar { background: rgba(255, 255, 255, .16); }
+.trk-flag { background: linear-gradient(180deg, #fde68a, #f59e0b); color: #1f2937; }
+.trk-lives { gap: 3px; }
+.trk-lives i { width: 20px; height: 20px; border: 0; border-radius: 0; background: none; }
+.trk-lives i.on { background: none; }
+.trk-lives svg { display: block; width: 100%; height: 100%; fill: transparent; stroke: #f87171; stroke-width: 2; }
+.trk-lives i.on svg { fill: #ef4444; stroke: #fecaca; stroke-width: 1.2; }
+.trk-lives i.lost svg { animation: trk-heart .7s ease; }
+@keyframes trk-heart { 0% { transform: scale(1.5); fill: #ef4444; } 100% { transform: scale(1); } }
+.trk-combo { color: #fde68a; display: flex; align-items: center; gap: 6px; }
+.trk-combo b { font-size: 18px; color: #fff; }
+.trk-combo em { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; color: #451a03; background: linear-gradient(90deg, #fde047, #f59e0b, #fde047); background-size: 200% 100%; animation: trk-fev 1s linear infinite; }
+@keyframes trk-fev { to { background-position: -200% 0; } }
+.trk-stg { flex: none; font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #e2e8f0; white-space: nowrap; }
+.trk-stg:empty { display: none; }
+.trk-prog .trk-bar { position: relative; overflow: visible; }
+.trk-prog .trk-bar i { position: relative; background: linear-gradient(90deg, #60a5fa, #a78bfa); }
+.trk-prog .trk-bar i::after { content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 10px; border-radius: 2px 2px 4px 4px; background: #9a6a3c; box-shadow: 0 0 0 1.5px #fff; transform: translateY(-50%); }
+.trk-bar.stg { background-image: linear-gradient(90deg, transparent calc(25% - 1px), rgba(255, 255, 255, .55) calc(25% - 1px) calc(25% + 1px), transparent calc(25% + 1px) calc(50% - 1px), rgba(255, 255, 255, .55) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px) calc(75% - 1px), rgba(255, 255, 255, .55) calc(75% - 1px) calc(75% + 1px), transparent calc(75% + 1px)); }
+.trk-tbar i { background: linear-gradient(90deg, #22c55e, #84cc16); }
+.trk-tbar i.mid { background: linear-gradient(90deg, #f59e0b, #facc15); }
+.trk-tbar i.low { background: #ef4444; }
+.trk-sec.low { color: #fca5a5; }
+/* フィーバー中:パネルが金色に */
+.trk-full.fever .trk-hud, .trk-full.fever .trk-prog, .trk-full.fever .trk-time { background: rgba(120, 53, 15, .86); }
+.trk-full.fever .trk-q { box-shadow: 0 0 0 3px #fbbf24, 0 6px 14px rgba(15, 23, 42, .12); }
+/* 選択肢のボタン:A〜D の色(線路の看板と同じ)、押せそうな立体感 */
+.trk-btn { border-width: 2px; border-bottom-width: 5px; transition: transform .08s, border-color .15s, background .15s; }
+.trk-btn:not(:disabled):active { transform: translateY(3px); border-bottom-width: 2px; }
+.trk-btn[data-lane="0"] { border-color: #f6b4a4; } .trk-btn[data-lane="0"] i { background: #ef5b3b; }
+.trk-btn[data-lane="1"] { border-color: #a9c9f6; } .trk-btn[data-lane="1"] i { background: #2f7be8; }
+.trk-btn[data-lane="2"] { border-color: #f2d58c; } .trk-btn[data-lane="2"] i { background: #e2a312; }
+.trk-btn[data-lane="3"] { border-color: #9fd9b6; } .trk-btn[data-lane="3"] i { background: #1f9d55; }
+.trk-btn[data-lane="0"]:not(:disabled):hover { border-color: #ef5b3b; } .trk-btn[data-lane="1"]:not(:disabled):hover { border-color: #2f7be8; }
+.trk-btn[data-lane="2"]:not(:disabled):hover { border-color: #e2a312; } .trk-btn[data-lane="3"]:not(:disabled):hover { border-color: #1f9d55; }
+.trk-btn.sel { border-color: #0f172a; background: #f1f5f9; }
+.trk-btn.ok { border-color: #16a34a; background: #dcfce7; }
+.trk-btn.ng { border-color: #dc2626; background: #fee2e2; }
+/* 画面のまん中に出る文字 */
+.trk-mark { white-space: pre-line; }
+.trk-mark.stage { color: #fff; font-size: 40px; line-height: 1.25; letter-spacing: .06em; text-shadow: 0 2px 12px rgba(0, 0, 0, .55), 0 0 2px rgba(0, 0, 0, .6); }
+.trk-mark.fever { color: #fbbf24; font-size: 76px; font-style: italic; letter-spacing: .04em; text-shadow: 0 3px 0 #b45309, 0 0 22px rgba(255, 246, 214, .95); animation: trk-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+.trk-mark.combo { color: #fff; font-size: 48px; text-shadow: 0 3px 0 #1d4ed8, 0 0 14px rgba(255, 255, 255, .8); animation: trk-pop .4s cubic-bezier(.2, 1.6, .4, 1); }
+.trk-mark.goal { color: #fbbf24; font-size: 80px; text-shadow: 0 4px 0 #b45309, 0 0 24px #fff; animation: trk-pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes trk-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .trk-mark.fever, .trk-mark.combo, .trk-mark.goal, .trk-combo em, .trk-lives i.lost svg { animation: none; } }
+@media (max-height: 620px) { .trk-mark.stage { font-size: 30px; } .trk-mark.fever, .trk-mark.goal { font-size: 56px; } .trk-mark.combo { font-size: 36px; } }
+@media (max-height: 480px) { .trk-stg { display: none; } }
+
+/* メニュー:絵のある見出し */
+.trk-hero { position: relative; display: grid; grid-template-columns: 1fr; overflow: hidden; margin: 0 0 14px; border-radius: 18px; background: #0f172a; color: #fff; box-shadow: 0 12px 28px rgba(15, 23, 42, .25); }
+.trk-art svg { display: block; width: 100%; height: 170px; }
+.trk-hero-t { padding: 16px 18px 18px; min-width: 0; }
+.trk-eyebrow { margin: 0 0 2px; font-size: 11px; font-weight: 800; letter-spacing: .28em; color: #fbbf24; }
+.trk-hero h2 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.4; color: #fff; }
+.trk-hero h2::before { display: none; }
+.trk-hero p { margin: 0; font-size: .9rem; line-height: 1.75; color: #cbd5e1; }
+.trk-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.trk-stats span { display: inline-flex; align-items: baseline; gap: 4px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); font-size: .78rem; color: #e2e8f0; }
+.trk-stats b { font-size: 1.15rem; color: #fff; font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) { .trk-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; } .trk-art svg { height: 100%; min-height: 230px; } .trk-hero-t { padding: 22px 24px; } }
+.trk-mode { position: relative; }
+.trk-mode b { display: flex; align-items: center; gap: 8px; }
+.trk-mode b i { font-style: normal; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; color: #fff; }
+.trk-mode.m4 b i { background: #1f9d55; } .trk-mode.m2 b i { background: #2f7be8; }
+.trk-tips { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); font-size: 13px; line-height: 1.8; }
+/* コースは「きっぷ」のように */
+.trk-course { position: relative; overflow: hidden; padding: 12px 14px 12px 24px; border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 16%, var(--card)) 0 14px, var(--card) 14px); }
+.trk-course::before { content: ""; position: absolute; left: 14px; top: 8px; bottom: 8px; border-left: 2px dashed color-mix(in srgb, var(--primary) 40%, transparent); }
+.trk-course.feat { background: linear-gradient(90deg, #f59e0b 0 14px, color-mix(in srgb, #fbbf24 12%, var(--card)) 14px); border-color: #f2c46d; }
+.trk-course.feat::before { border-left-color: rgba(180, 83, 9, .45); }
+.trk-course em { align-self: flex-start; margin-top: 4px; padding: 1px 8px; border: 1.5px solid #c2410c; border-radius: 6px; color: #c2410c; font-size: 11px; font-weight: 800; letter-spacing: .06em; transform: rotate(-3deg); }
+.trk-new { align-self: flex-start; margin-top: 4px; font-size: 11px; color: var(--muted); }
+/* 結果:ランクのはんこと、バッジ */
+.trk-rk { display: flex; align-items: center; gap: 16px; }
+.trk-rk-b { min-width: 0; flex: 1; }
+.trk-rk-b h2 { margin: 0; }
+.trk-rank { flex: none; display: grid; place-items: center; width: 88px; height: 88px; margin: 0; border-radius: 50%; border: 4px double currentColor; transform: rotate(-8deg); }
+.trk-rank b { font-size: 46px; line-height: 1; font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif; }
+.trk-rank small { margin-top: -18px; font-size: 9px; font-weight: 800; letter-spacing: .25em; }
+.trk-rank.rS { color: #d97706; background: radial-gradient(circle, #fff7d6, #fde68a); }
+.trk-rank.rA { color: #dc2626; background: #fff1f2; } .trk-rank.rB { color: #2563eb; background: #eff6ff; } .trk-rank.rC { color: #475569; background: #f1f5f9; }
+.trk-rmsg { margin: 0; font-weight: 700; font-size: .92rem; }
+.trk-badges { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 12px 0 4px; padding: 0; }
+.trk-badges li { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #92400e; background: linear-gradient(180deg, #fef3c7, #fde68a); box-shadow: inset 0 0 0 1px #f59e0b; }
+@media (max-width: 380px) { .trk-rank { width: 72px; height: 72px; } .trk-rank b { font-size: 38px; } .trk-rk { gap: 12px; } }
+.trk-combo { overflow: hidden; }
+.trk-stg.fv { color: #451a03; background: linear-gradient(90deg, #fde047, #f59e0b, #fde047); background-size: 200% 100%; animation: trk-fev 1s linear infinite; font-weight: 800; }
+.trk-mark.fever, .trk-mark.combo { bottom: 44%; }
+@media (prefers-reduced-motion: reduce) { .trk-stg.fv { animation: none; } }
+@media (max-height: 480px) { .trk-stg { display: inline-block; } .trk-mark.fever, .trk-mark.combo { bottom: 30%; } }
+@media (max-height: 480px) { .trk-stg:not(.fv) { display: none; } }
+@media (max-width: 719px) { .trk-art svg { height: auto; aspect-ratio: 320 / 170; } }
