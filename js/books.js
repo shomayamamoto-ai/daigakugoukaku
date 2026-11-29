@@ -55,7 +55,7 @@ WPS.makeBooks = function (ctx) {
       return { id: m.id, name: m.name, short: m.short, subj: m.subj, stage: m.stage || 'hs', chapters: m.chapters, units: units, extra: true, tb: true, pages: pages };
     });
   }
-  var TBV = '20261125a', tbLoading = {}, tbFail = {};
+  var TBV = '20261129a', tbLoading = {}, tbFail = {};
   function loadTb(bid, pid) {
     if (tbLoading[bid]) return; tbLoading[bid] = 1;
     var sc = document.createElement('script'); sc.src = 'js/books/' + bid + '.js?v=' + TBV;
@@ -67,6 +67,18 @@ WPS.makeBooks = function (ctx) {
     var bk = tbBooks().filter(function (x) { return x.pages[id]; })[0];
     return bk ? '<a class="tb-rel" href="#books/' + bk.id + '/' + id + '"><small>' + h(bk.short) + '</small>' + h(bk.pages[id].name) + '</a>' : '';
   }
+  // やさしい版(3分でわかる):本文の前に、ひとこと・たとえ・覚える3つ・むずかしい言葉・最初の一歩
+  function ezMark(t) { return h(t).replace(/【(.+?)】/g, '<b class="ez-k">$1</b>'); }
+  function easyHTML(E, what) {
+    if (!E || !E.one || !E.pts) return '';
+    return '<details class="ez" id="bkEz"' + (B().ez === 'closed' ? '' : ' open') + '><summary><span class="ez-tag">やさしい版</span><b>3分でわかる、この' + what + '</b><i class="ez-cv" aria-hidden="true"></i></summary><div class="ez-in">' +
+      '<p class="ez-one"><small>ひとことで言うと</small>' + ezMark(E.one) + '</p>' +
+      (E.img ? '<p class="ez-img"><small>イメージ</small>' + ezMark(E.img) + '</p>' : '') +
+      '<div class="ez-pts"><small>覚えるのは、この3つ</small><ol>' + E.pts.map(function (x) { return '<li>' + ezMark(x) + '</li>'; }).join('') + '</ol></div>' +
+      (E.words && E.words.length ? '<div class="ez-words"><small>むずかしい言葉を、かんたんに</small><dl>' + E.words.map(function (w) { return '<div><dt>' + h(w[0]) + '</dt><dd>' + h(w[1]) + '</dd></div>'; }).join('') + '</dl></div>' : '') +
+      (E.first ? '<p class="ez-first"><small>まずは、これから</small>' + ezMark(E.first) + '</p>' : '') +
+      '<p class="ez-foot">くわしい説明は、この下の本文で読めます。</p></div></details>';
+  }
   function tbPage(b, id) {
     var pg = WPS.TB_PAGES[id], i = b.units.indexOf(id), prev = b.units[i - 1], next = b.units[i + 1];
     var ch = b.chapters.filter(function (c) { return c.units.indexOf(id) >= 0; })[0], n = 0;
@@ -75,6 +87,7 @@ WPS.makeBooks = function (ctx) {
     var html = '<div class="bk-reader bk-fs-' + fontSize() + '"><div class="bk-tb"><a href="#books/' + b.id + '" aria-label="目次へ">‹ 目次</a><b>' + h(b.short) + '</b><span></span></div>' +
       '<article class="bk-page tb-page"><p class="bk-crumb">' + h(ch ? ch.name : '') + '</p><h1>' + h(pg.title) + '</h1><p class="bk-sub">' + h(pg.span || '') + '</p>' +
       (typeof pg.year === 'number' && WPS.Tools && WPS.Tools.mapLinks ? '<p class="tb-map">' + WPS.Tools.mapLinks(pg.year, where) + '</p>' : '') +
+      easyHTML(pg.easy, 'ページ') +
       (pg.lead ? '<div class="guide-key"><b>このページのまとめ</b><p>' + rt(pg.lead) + '</p></div>' : '');
     if (pg.flow && pg.flow.length) html += sec('流れの図') + '<ol class="tb-flow">' + pg.flow.map(function (x) { return '<li>' + rt(x) + '</li>'; }).join('') + '</ol></section>';
     if (pg.sync && pg.sync.length) html += sec('同じころの世界') + '<dl class="tb-sync">' + pg.sync.map(function (r) { return '<div><dt>' + h(r[0]) + '</dt><dd>' + rt(r[1]) + '</dd></div>'; }).join('') + '</dl></section>';
@@ -342,7 +355,7 @@ WPS.makeBooks = function (ctx) {
     var L = (WPS.LESSONS || {})[id], n = 0;
     function sec(t, cls) { n++; return '<section class="bk-sec' + (cls ? ' ' + cls : '') + '" id="bks-' + n + '"><h2><span>' + n + '</span>' + h(t) + '</h2>'; }
     if (L) {
-      html += '<div class="lz-goal"><b>この単元でできるようになること</b><p>' + rt(L.goal) + '</p></div>';
+      html += '<div class="lz-goal"><b>この単元でできるようになること</b><p>' + rt(L.goal) + '</p></div>' + easyHTML(L.easy, '単元');
       if (u.prereq && u.prereq.length) html += preLinks(u);
       // この単元の地図(節の見出しの一覧)
       html += '<nav class="lz-map" aria-label="この単元の流れ"><b>この単元の流れ</b><ol>' + L.secs.map(function (x) { return '<li>' + h(x.h) + '</li>'; }).join('') + '</ol></nav>';
@@ -433,7 +446,7 @@ WPS.makeBooks = function (ctx) {
   }
 
   // 本文データ(約2MB)は、テキストを開いたときに初めて読み込む(アプリの起動を軽くするため)
-  var LV = '20261111a';
+  var LV = '20261129a';
   // テキスト本文は、開いた単元のファイル(js/lessons/<単元ID>.js)だけを読み込む
   var lFail = {}, lLoading = {};
   function lessonReady(id) { return !!(WPS.LESSONS && WPS.LESSONS[id]) || lFail[id] === 1; }
@@ -518,6 +531,8 @@ WPS.makeBooks = function (ctx) {
   function after(arg) {
     var view = document.getElementById('view'), p = (arg || '').split('/'), b = p[0] ? bookOf(p[0]) : null;
     if (view.querySelector('.bkf') && B().flash) { delete B().flash; S.save(); }
+    // やさしい版を閉じたら、次のページでも閉じたままにする(開けば、また開いたまま)
+    var ez = view.querySelector('#bkEz'); if (ez) ez.addEventListener('toggle', function () { var v = ez.open ? '' : 'closed'; if ((B().ez || '') !== v) { B().ez = v; if (!S.isView()) S.save(); } });
     view.querySelectorAll('[data-bkcheck]').forEach(function (x) { x.addEventListener('click', function () {
       var u = WPS.UNIT_MAP[p[1]]; if (!u || !b) return; var nx = nextOf(b, u.id);
       ctx.check(checkIds(u), u.name + ' 確認問題', { href: nx.href, from: '#books/' + b.id + '/' + u.id, unit: u.id });
