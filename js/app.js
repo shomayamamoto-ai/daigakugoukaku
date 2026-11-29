@@ -107,7 +107,7 @@
   function say(text, mood, size) {
     return '<div class="say">' + pinpo(size || 64, mood) + '<div class="bubble">' + text + '</div></div>';
   }
-  if (WPS.Mind) WPS.Mind.init({ h: function (x) { return h(x); }, say: say, toast: function (m) { toast(m); }, go: function (x) { go(x); } });
+  if (WPS.Mind) WPS.Mind.init({ h: function (x) { return h(x); }, say: say, pinpo: pinpo, toast: function (m) { toast(m); }, go: function (x) { go(x); } });
   function renderMind(arg) { return WPS.Mind ? WPS.Mind.page(arg) : ''; }
   renderMind.after = function (arg) { if (WPS.Mind) WPS.Mind.after(arg, view, render); };
 

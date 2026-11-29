@@ -3600,3 +3600,29 @@ body.tl-full { overflow: hidden; }
 .bk-tb { background: linear-gradient(180deg, #2e1d10, #1c120b); box-shadow: inset 0 -1px 0 rgba(230, 197, 116, .35); }
 .bk-tb a { color: #ecd08a; } .bk-tb b { color: #f1e2bf; font-family: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif; letter-spacing: .06em; }
 .bk-bmb { color: #ecd08a; } .bk-bmb.on { color: #ffd84d; }
+
+/* ========== こころのコーチとの対話(受け止める→認める→問いかける→一歩を決める) ========== */
+.cc { display: grid; gap: 10px; }
+.cc-who { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; }
+.cc-who .pinpo { flex: none; }
+.cc-who span { display: grid; min-width: 0; } .cc-who b { font-size: .92rem; } .cc-who small { font-size: .74rem; color: var(--muted); }
+.cc-log { display: grid; gap: 8px; }
+.cc-row { display: flex; min-width: 0; }
+.cc-row.u { justify-content: flex-end; }
+.cc-b { margin: 0; max-width: 86%; padding: 10px 14px; font-size: .93rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cc-row.c .cc-b { background: color-mix(in srgb, var(--primary) 9%, var(--card)); color: var(--text); border-radius: 4px 16px 16px 16px; }
+.cc-row.u .cc-b { background: var(--primary); color: #fff; border-radius: 16px 4px 16px 16px; }
+.cc-opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.cc-opt { min-height: 44px; padding: 9px 16px; border: 1.5px solid var(--primary); border-radius: 999px; background: var(--card); color: var(--primary); font: inherit; font-size: .9rem; font-weight: 700; text-align: left; cursor: pointer; transition: background .15s; }
+.cc-opt:hover, .cc-opt:focus-visible { background: var(--primary-weak); }
+.cc-steps { flex-direction: column; align-items: stretch; } .cc-steps .cc-opt { border-radius: 12px; }
+.cc-in { display: grid; gap: 8px; } .cc-in textarea { width: 100%; box-sizing: border-box; } .cc-in .btn { justify-self: end; }
+.cc-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-act { display: flex; justify-content: flex-end; }
+.cc-reset { margin: 0; text-align: right; font-size: .8rem; }
+.cc .new { animation: ccIn .4s ease both; animation-delay: calc(var(--i, 0) * .35s); }
+@keyframes ccIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cc .new { animation: none; } }
+.mc-why > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.mc-why[open] > summary { margin-bottom: 8px; }
+.cc-reset .link { margin: 0; padding: 6px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .8rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

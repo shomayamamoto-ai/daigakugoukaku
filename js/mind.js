@@ -158,7 +158,7 @@ WPS.Mind = (function () {
     ['不安', /(不安|心配|こわい|怖い|緊張|プレッシャー|焦|あせ|やばい|間に合わ)/],
     ['疲れ', /(疲れ|つかれ|だるい|眠い|ねむい|寝不足|しんどい|限界|休みたい)/],
     ['比較', /(あの子|友達は|友だちは|みんな|周り|まわり|比べ|くらべ|自分だけ)/],
-    ['自己否定', /(自分なんか|どうせ|向いてない|むいてない|だめだ|ダメだ|バカ|ばか|才能がない|無理だ|むりだ)/],
+    ['自己否定', /(自分なんか|どうせ|向いてない|むいてない|だめだ|ダメだ|(?:^|[^やヤ])(?:バカ|ばか)|才能がない|無理だ|むりだ)/],
     ['家族', /(親|母|父|お母さん|お父さん|家族|兄|姉|弟|妹|家で)/],
     ['友人', /(友達|友だち|クラス|部活|先輩|後輩|ライン|LINE)/],
     ['いじめ', /(いじめ|無視され|悪口|仲間はずれ|なぐられ|殴られ|嫌がらせ)/],
@@ -258,6 +258,217 @@ WPS.Mind = (function () {
     return '<div class="mc-list">' + shown.map(one).join('') + (rest.length ? '<details class="mc-more"><summary>ほかの提案(' + rest.length + ')</summary>' + rest.map(one).join('') + '</details>' : '') + '</div>';
   }
 
+  /* ---------- こころのコーチとの対話 ----------
+   * メンタルコーチの面談の流れにそって話す。
+   * 1) 前回決めた一歩のふり返り 2) 受け止める(本人の言葉をそのまま返す) 3) できていることを認める
+   * 4) 問いかける(どうしてほしいかを本人が選ぶ) 5) 目標→いまの点数→1点上げる一歩、を一緒に決める
+   * 答えはすべて選択式か自由記述で、本人が決める。危険なサインがあるときは、相談をすすめることを最優先にする。 */
+  function NAME() { var n = ((S().profile || {}).name || '').trim(); return n && n.length <= 12 ? n + 'さん' : ''; }
+  function snippet(t) { var x = String(t || '').split(/[。!?！？\n]/).map(function (y) { return y.trim(); }).filter(Boolean)[0] || ''; return x.length > 28 ? x.slice(0, 27) + '…' : x; }
+  var EMP = {
+    'いじめ': 'いやなことをされているなら、きみは悪くないよ。',
+    '自己否定': '自分を責める言葉が出てくるくらい、これまで本気でがんばってきたんだと思う。',
+    '不安': '先が見えないと、不安でいっぱいになるよね。',
+    '比較': '周りが先に進んでいるように見えると、あせるよね。',
+    '疲れ': '心も体も、だいぶお疲れみたいだね。',
+    '家族': '家のことで心が重いと、勉強に集中できないのは自然なことだよ。',
+    '友人': '人とのことで心が重いと、勉強どころじゃなくなるよね。',
+    '体調': '体調がよくないと、何をするにもつらいよね。',
+    '先延ばし': 'やらなきゃと分かっているのに手がつかないのって、しんどいよね。'
+  };
+  var TAG_EMP = {
+    '本番が不安': '本番のことを考えると、胸がざわざわするよね。',
+    '成績が不安': '結果が思うように出ないと、自分を信じにくくなるよね。',
+    'やる気が出ない': 'やらなきゃと思うほど、手が止まることってあるよね。',
+    '自信がない': '自信がないときは、できていることまで見えにくくなるんだよね。',
+    '時間が足りない': 'やることが多いと、何から手をつければいいか分からなくなるよね。',
+    '人間関係': '人とのことで心が重いと、勉強どころじゃなくなるよね。',
+    '家のこと': '家のことは、だれにも言いにくいよね。話してくれてありがとう。',
+    '体調': '体調がよくないと、何をするにもつらいよね。'
+  };
+  var TH_ORDER = ['いじめ', '自己否定', '不安', '比較', '疲れ', '家族', '友人', '体調', '先延ばし'];
+  var GOAL_ACK = {
+    g_study: '「少しでも進めたい」んだね。その気持ちがあることが、まず大事だよ。',
+    g_anx: '「不安を小さくしたい」んだね。不安はゼロにしなくていい。少し小さくできれば十分だよ。',
+    g_rest: '「ちゃんと休みたい」んだね。休むことも、受験の大事な作戦のひとつだよ。',
+    g_conf: '「自信を取りもどしたい」んだね。自信は、小さな「できた」の積み重ねで戻ってくるよ。'
+  };
+  var STEPS = {
+    g_study: [['タイマー5分だけ、単語カードをやる', '#cards', 'st_cards'], ['いちばん簡単な問題を3問だけ解く', '#home', 'st_easy3'], ['「もし〜なら」で始める時間を決める', '#mind/plan', 'st_plan']],
+    g_anx: [['不安を10分だけ書き出す', '#mind/write', 'st_write'], ['1分だけ、ゆっくり呼吸する', '#mind/breath', 'st_breath'], ['頭に浮かんだ考えを整理する', '#mind/think', 'st_think']],
+    g_rest: [['今週は軽めモードにする', 'lite', 'st_lite'], ['今夜の寝る時間を決める', '#mind/sleep', 'st_sleep'], ['自分にやさしい言葉をかける', '#mind/kind', 'st_kind']],
+    g_conf: [['これまでにできたことを見る', '#mind/wins', 'st_wins'], ['1つ前の単元から解き直す', '#books', 'st_back'], ['頭に浮かんだ考えを整理する', '#mind/think', 'st_think']]
+  };
+  function goalSteps(g) {
+    var s = (STEPS[g] || STEPS.g_study).slice(), ut = unitTrend();
+    if ((g === 'g_conf' || g === 'g_study') && ut.weak.length) s[1] = ['「' + ut.weak[0][0] + '」の基礎を1問だけ解き直す', '#books', 'st_weakunit'];
+    return s;
+  }
+  function isCrisis(log) { return CRISIS.test(log.note || '') || !!themes(log.note)['いじめ'] || (log.m === 1 && recentLogs(3).filter(function (x) { return x.m === 1; }).length >= 2); }
+  // 受け止める:選んだ気分・本人が書いた言葉・体のサインを、そのまま言葉にして返す
+  function reflect(log, noName) {
+    var L = [], th = themes(log.note), tags = log.tags || [], nm = noName ? '' : NAME(), mv = log.m || 3;
+    L.push((nm ? nm + '、' : '') + ['', '今日は「とてもつらい」を選んでくれたんだね。話しに来てくれて、ありがとう。', '今日は、少しつらい日なんだね。教えてくれてありがとう。', '今日は「ふつう」の日なんだね。来てくれてありがとう。', '今日は「いい感じ」なんだね。', '今日は「とてもいい」日なんだね！ 聞かせてくれて、うれしいよ。'][mv]);
+    var sn = snippet(log.note), k = TH_ORDER.filter(function (x) { return th[x]; })[0];
+    if (sn) L.push('「' + sn + '」って書いてくれたね。' + (k ? EMP[k] : mv <= 2 ? 'そう感じるのは、それだけ一生けんめいだからだと思う。' : ''));
+    else if (tags.length) L.push(TAG_EMP[tags[0]] || '');
+    var body = 0;
+    if (log.sl && log.sl < 6) { L.push('昨夜は' + (log.sl <= 4 ? '4時間以下' : log.sl + '時間') + 'しか眠れていないんだね。それだけで、心も体も重くなるよ。'); body++; }
+    else if (log.st >= 4) { L.push('ストレスも、かなり高めみたいだね。'); body++; }
+    else if (log.e && log.e <= 2 && tags.indexOf('やる気が出ない') < 0 && !th['先延ばし']) { L.push('やる気が出ないのは、なまけているからじゃなくて、エネルギーが減っているサインのことが多いんだ。'); body++; }
+    if (mv <= 3 && (sn || tags.length || body)) L.push('受験生なら、だれにでもある気持ちだよ。きみだけじゃない。');
+    return L.filter(Boolean);
+  }
+  // 認める:学習の記録から、本当にできていることを1つだけ伝える
+  function acknowledge(log) {
+    var ut = unitTrend(), sd = studyDays(), wk = D.add(D.today(), -6), n = Object.keys(sd).filter(function (d) { return sd[d] === 'study' && d >= wk; }).length;
+    if (ut.up.length) return 'それにね、この1週間で「' + ut.up[0][0] + '」の正答率が +' + ut.up[0][1] + '% 上がってる。ちゃんと前に進んでいるよ。';
+    if (n >= 3) return 'この1週間で ' + n + '日、勉強できているね。続けてきたことは、ちゃんと力になっているよ。';
+    return (log.m || 3) >= 4 ? 'この流れを、大事にしていこう。' : '今日こうして、自分の気持ちに向き合えたこと。それ自体が、ひとつの力だよ。';
+  }
+  function chatState() { var m = data(), t = D.today(); if (!m.chat || m.chat.d !== t) m.chat = { d: t, p: [] }; return m.chat; }
+  function chatFlow(log) {
+    var m = data(), P = chatState().p, i = 0, out = [], ask = null, today = D.today(), nm = NAME();
+    function c(t) { if (t) out.push({ c: 1, t: t }); }
+    function u(t) { out.push({ c: 0, t: t }); }
+    function next() { return i < P.length ? P[i++] : null; }
+    function q(opts, ex) { ex = ex || {}; ask = { opts: opts || [], tools: ex.tools || [], input: ex.input, ph: ex.ph, steps: ex.steps }; return true; }
+    function lab(opts, k) { var o = opts.filter(function (x) { return x[1] === k; })[0]; return o ? o[0] : String(k); }
+    function crisisTalk() {
+      c((nm ? nm + '、' : '') + '話してくれて、本当にありがとう。いま、とてもつらいんだね。');
+      c('その気持ちを、ひとりで抱えなくていいよ。今日、信頼できる大人(家族・学校や塾の先生・保健室の先生)に話してほしい。「最近つらい」のひと言からで大丈夫。');
+      c('勉強は、あとからいくらでも取りもどせる。いちばん大事なのは、きみ自身だよ。');
+      return q([], { tools: [['相談できるところを見る', '#mind/sos']] });
+    }
+    function stepAsk(steps, msg) {
+      c(msg);
+      var k = next(); if (!k) return q([], { steps: steps });
+      var stp = steps.filter(function (x) { return x[2] === k; })[0] || steps[0];
+      u(stp[0]);
+      c('いいね。「' + stp[0] + '」に決まり！');
+      c('小さな一歩でも、自分で決めて動くことが自信になるよ。次にチェックするとき、「どうだった?」って聞くね。');
+      return q([], { tools: [stp[1] === 'lite' ? ['いま軽めモードにする', 'lite'] : ['いまやる', stp[1]]] });
+    }
+    function think() {
+      var G = [['少しでも勉強を進めたい', 'g_study'], ['不安を小さくしたい', 'g_anx'], ['ちゃんと休みたい', 'g_rest'], ['自信を取りもどしたい', 'g_conf']];
+      c('いっしょに考えよう。今日の終わりに「まあ、よかった」と思えるとしたら、どうなっていたらいい?');
+      var g = next(); if (!g) return q(G);
+      u(lab(G, g)); c(GOAL_ACK[g]);
+      var SC = [['1〜2点', 's1'], ['3〜4点', 's3'], ['5〜6点', 's5'], ['7〜8点', 's7'], ['9〜10点', 's9']];
+      c('いまの状態を10点満点で表すと、何点くらい?');
+      var sc = next(); if (!sc) return q(SC);
+      u(lab(SC, sc));
+      c(sc === 's1' ? '正直に教えてくれてありがとう。それでも0点じゃないのは、何かが支えになっているからだよ。ここまで来た自分を、少しだけ認めてあげてね。'
+        : sc === 's9' ? 'いい状態だね！ その状態を保つための工夫を、ひとつ決めておこう。'
+        : lab(SC, sc) + 'なんだね。その点数の中には、もう「できていること」がちゃんと入っているよ。');
+      return stepAsk(goalSteps(g), sc === 's9' ? '今日は、どれをやってみる?' : 'じゃあ、1点だけ上げるとしたら、今日どれならできそう?');
+    }
+    function listen() {
+      c('うん、聞かせて。いま頭の中にあることを、そのまま書いてみて。まとまっていなくて大丈夫。ここに書いたことは、この端末だけに保存されるよ。');
+      var t = next(); if (!t) return q([], { input: true, ph: '例:模試の結果が悪くて、このままで間に合うのか不安…' });
+      var txt = typeof t === 'object' ? String(t.t || '') : String(t); u(txt);
+      if (CRISIS.test(txt) || themes(txt)['いじめ']) return crisisTalk();
+      var th = themes(txt), k = TH_ORDER.filter(function (x) { return th[x]; })[0];
+      c('話してくれてありがとう。' + (k ? EMP[k] : 'ちゃんと受け止めたよ。'));
+      c('言葉にするだけでも、頭の中は少し整理されるんだ。話してみて、いまの気持ちはどう?');
+      var F = [['少し楽になった', 'lighter'], ['まだ重い', 'heavy'], ['どうすればいいか考えたい', 'think']];
+      var f = next(); if (!f) return q(F);
+      u(lab(F, f));
+      if (f === 'think') return think();
+      if (f === 'lighter') { c('よかった。今日は、それだけでも十分だよ。'); c('このあとは、どうする?'); return q([], { tools: [['今日の学習へ', '#home'], ['今日は軽めにする', 'lite']] }); }
+      c('そっか、まだ重いんだね。無理に軽くしなくていいよ。');
+      c('この気持ち、だれか信頼できる大人にも話してみてほしいな。家族、学校や塾の先生、保健室の先生……話せそうな人はいる?');
+      var W = [['いる', 'who_yes'], ['いない・話しにくい', 'who_no']];
+      var w = next(); if (!w) return q(W);
+      u(lab(W, w));
+      if (w === 'who_yes') { c('よかった。その人に、今日か明日、少しだけ話してみよう。「最近ちょっとしんどい」のひと言からで大丈夫。'); c('話すまでのあいだは、体をゆるめておこう。'); return q([], { tools: [['1分 呼吸する', '#mind/breath'], ['今週は軽めにする', 'lite']] }); }
+      c('そう感じることもあるよね。身近な人に話しにくいときに見てほしいことを、まとめておいたよ。');
+      return q([], { tools: [['相談できるところ', '#mind/sos'], ['1分 呼吸する', '#mind/breath']] });
+    }
+    if (isCrisis(log)) { crisisTalk(); return { out: out, ask: ask }; }
+    // 1) 前回決めた一歩のふり返り
+    var st = chatState();
+    if (st.fu === undefined) { var c0 = m.commit; st.fu = c0 && c0.d < today && !c0.r ? { text: c0.text } : null; save(); }
+    var cm = st.fu;
+    if (cm) {
+      c((nm ? nm + '、' : '') + 'まずは前回の話から。前に「' + cm.text + '」って決めたよね。やってみて、どうだった?');
+      var FO = [['できた！', 'f_done'], ['少しできた', 'f_some'], ['できなかった', 'f_no']];
+      var f0 = next();
+      if (!f0) { q(FO); return { out: out, ask: ask }; }
+      u(lab(FO, f0));
+      c({ f_done: 'すごい！ 自分で決めたことを、やり切れたね。その経験が、これからの自信の土台になるよ。', f_some: '少しでも動けたなら、それはゼロじゃない。ちゃんと前に進んでいるよ。', f_no: 'そういう日もあるよ。できなかったのは、意志が弱いからじゃなくて、一歩が大きすぎたのかもしれない。今日は、もっと小さな一歩にしよう。' }[f0]);
+    }
+    // 2) 受け止める 3) 認める
+    reflect(log, !!cm).forEach(c); c(acknowledge(log));
+    // 4) 問いかける
+    var mv = log.m || 3, good = mv >= 4, r = risk();
+    var restOK = !good && (mv <= 2 || (log.sl && log.sl < 6) || log.st >= 4 || r.types.burnout);
+    var O1 = good ? [['この調子で進めたい', 'go'], ['目標を決めたい', 'think'], ['ちょっと話したいことがある', 'listen']]
+      : [['話を聞いてほしい', 'listen'], ['どうすればいいか、一緒に考えたい', 'think'], ['気持ちを落ち着けたい', 'calm']].concat(restOK ? [['今日は休みたい', 'rest']] : []);
+    c(good ? 'このあと、どうしたい?' : 'いま、ピンポにできることはあるかな。近いものを選んでね。');
+    var a = next();
+    if (!a) { q(O1); return { out: out, ask: ask }; }
+    u(lab(O1, a));
+    if (a === 'listen') listen();
+    else if (a === 'think') think();
+    else if (a === 'calm') {
+      c('いっしょに、気持ちを落ち着けよう。いまの自分に合いそうなものを選んでね。終わったら、またここに戻ってきてね。');
+      var A = [['落ち着いたので、どうするか考えたい', 'think']], x = next();
+      if (!x) q(A, { tools: [['1分 呼吸する', '#mind/breath'], ['5・4・3・2・1(いま・ここに戻る)', '#mind/ground'], ['不安を書き出す', '#mind/write']] });
+      else { u(lab(A, x)); think(); }
+    } else if (a === 'rest') {
+      c('休むと決めるのも、大事な判断だよ。休むことは、さぼることじゃなくて、また走り出すための準備なんだ。');
+      c('今日のやることは少なめにして、いつもより早く寝よう。それも立派な受験勉強だよ。');
+      q([], { tools: [['今週は軽めにする', 'lite'], ['寝る時間を決める', '#mind/sleep']] });
+    } else {
+      c('いいね！ 調子がいい日は、少しだけむずかしいことに挑戦するチャンスだよ。');
+      stepAsk([['いつもより1問多く解く', '#home', 'st_more'], ['苦手な単元に1問だけ挑戦する', '#books', 'st_weak'], ['今週の目標を決める', '#mind/week', 'st_week']], '今日、やってみたいことはどれ?');
+    }
+    return { out: out, ask: ask };
+  }
+  function avatar() { return C && C.pinpo ? C.pinpo(34, 'normal') : ''; }
+  // 対話の表示。最後のやりとりだけ、1つずつ順番に出す
+  function chatHTML(log, opt) {
+    opt = opt || {};
+    var f = chatFlow(log), out = f.out, ask = f.ask, lastU = -1;
+    out.forEach(function (x, i) { if (!x.c) lastU = i; });
+    var n = 0, html = '<div class="cc" id="ccChat"><p class="cc-who">' + avatar() + '<span><b>こころのコーチ ピンポ</b><small>話を聞いて、いっしょに小さな一歩を考えます</small></span></p><div class="cc-log">';
+    var limit = opt.preview ? Math.min(out.length, opt.preview) : out.length;
+    for (var i = 0; i < limit; i++) {
+      var x = out[i], fresh = i > lastU && !opt.still;
+      html += '<div class="cc-row ' + (x.c ? 'c' : 'u') + (fresh ? ' new' : '') + '"' + (fresh ? ' style="--i:' + (n++) + '"' : '') + '><p class="cc-b">' + h(x.t) + '</p></div>';
+    }
+    html += '</div>';
+    if (opt.preview) return html + '<div class="cc-act new" style="--i:' + n + '"><a class="btn primary" href="#mind" data-ccgo="1">ピンポに相談する</a></div></div>';
+    if (ask) {
+      var d = ' style="--i:' + n + '"';
+      if (ask.opts.length) html += '<div class="cc-opts new"' + d + '>' + ask.opts.map(function (o) { return '<button type="button" class="cc-opt" data-cc="' + h(o[1]) + '">' + h(o[0]) + '</button>'; }).join('') + '</div>';
+      if (ask.steps) html += '<div class="cc-opts cc-steps new"' + d + '>' + ask.steps.map(function (o) { return '<button type="button" class="cc-opt" data-ccstep="' + h(o[2]) + '" data-cclabel="' + h(o[0]) + '">' + h(o[0]) + '</button>'; }).join('') + '</div>';
+      if (ask.input) html += '<div class="cc-in new"' + d + '><textarea id="ccText" rows="3" maxlength="400" placeholder="' + h(ask.ph || '') + '"></textarea><button type="button" class="btn primary" id="ccSend">送る</button></div>';
+      if (ask.tools.length) html += '<div class="cc-tools new"' + d + '>' + ask.tools.map(function (t) { return t[1] === 'lite' ? (lite() ? '<span class="muted small">いまは軽めモードです</span>' : '<button type="button" class="btn small" data-mlite="7">' + h(t[0]) + '</button>') : '<a class="btn small' + (t[0] === 'いまやる' ? ' primary' : '') + '" href="' + h(t[1]) + '">' + h(t[0]) + '</a>'; }).join('') + '</div>';
+    }
+    if (chatState().p.length) html += '<p class="cc-reset"><button type="button" class="link" id="ccReset">はじめから話す</button></p>';
+    return html + '</div>';
+  }
+  function bindChat(view, rerender) {
+    var st = chatState(), m = data();
+    function push(v) { st.p.push(v); save(); if (rerender) rerender(); setTimeout(function () { var el = document.getElementById('ccChat'); if (el) { var last = el.querySelector('.cc-row.u:last-of-type') || el; last.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); }
+    view.querySelectorAll('[data-cc]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-cc');
+        if (/^f_/.test(v) && m.commit && m.commit.d < D.today()) { m.commit.r = v; m.commit.rd = D.today(); }
+        push(v);
+      });
+    });
+    view.querySelectorAll('[data-ccstep]').forEach(function (b) {
+      b.addEventListener('click', function () { m.commit = { d: D.today(), text: b.getAttribute('data-cclabel'), k: b.getAttribute('data-ccstep') }; push(b.getAttribute('data-ccstep')); });
+    });
+    var sd = view.querySelector('#ccSend');
+    if (sd) sd.addEventListener('click', function () { var t = view.querySelector('#ccText').value.trim(); if (!t) { if (C) C.toast('ひとことでも大丈夫。書いてみてね'); return; } push({ t: t.slice(0, 400) }); });
+    var rs = view.querySelector('#ccReset');
+    if (rs) rs.addEventListener('click', function () { st.p = st.p.filter(function (x) { return typeof x === 'string' && /^f_/.test(x); }); save(); if (rerender) rerender(); });
+  }
+
   /* ---------- ホームに出すカード ---------- */
   function homeCards() {
     var m = data(), today = D.today(), r = risk(), html = '';
@@ -276,7 +487,7 @@ WPS.Mind = (function () {
           return '<button type="button" class="mq-face" data-mface="' + n + '" aria-label="' + FACE[n] + '">' + face(n, 38) + '<small>' + FACE[n] + '</small></button>';
         }).join('') + '</div><p class="hint">記録はこの端末だけに保存されます。気分に合わせて、ピンポが声をかけるよ。</p></section>';
     } else if (lg.m <= 2 || (r.level >= 2 && !(r.away >= 3))) {
-      html += '<section class="card mind-q"><h2>こころのコーチから</h2>' + coachHTML(lg, 2) + '</section>';
+      html += '<section class="card mind-q"><h2>こころのコーチから</h2>' + chatHTML(lg, { preview: 3, still: 1 }) + '</section>';
     }
     var wd = new Date().getDay(), wkv = (m.weeks || {})[weekKey()];
     if ((wd === 0 || wd === 6) && !wkv) html += '<section class="info">週末だね。<a href="#mind/week">今週のふり返り</a>(5分)で、できたことを確かめよう。</section>';
@@ -473,7 +684,8 @@ WPS.Mind = (function () {
       '<div class="mf-row"><span>気になること</span><div class="mf-tags">' + TAGS.map(function (t) { var on = (lg.tags || []).indexOf(t) >= 0; return '<label class="chip' + (on ? ' on' : '') + '"><input type="checkbox" name="tags" value="' + t + '"' + (on ? ' checked' : '') + '>' + t + '</label>'; }).join('') + '</div></div>' +
       '<label class="mf-note">ひとことメモ(この端末だけに保存)<textarea name="note" rows="3" maxlength="400" placeholder="今の気持ちを、自由に書いてね">' + h(lg.note || '') + '</textarea></label>' +
       '<button class="btn primary" type="submit">記録して、コーチに聞く</button></form></section>';
-    if (lg.m) html += '<section class="card"><h2>コーチからのアドバイス</h2>' + coachHTML(lg) + '</section>';
+    if (lg.m) html += '<section class="card mind-coach"><h2>コーチと話す</h2>' + chatHTML(lg) + '</section>' +
+      '<section class="card"><details class="mc-why"' + (isCrisis(lg) ? ' open' : '') + '><summary>ほかにも試せること(研究にもとづく方法)</summary>' + coachHTML(lg) + '</details></section>';
     html += '<section class="card"><h2>気分の流れ(14日)</h2>' + graph() + '</section>';
     var ins = insights();
     html += '<section class="card"><h2>あなたのデータから分かること</h2>' + (ins.list.length ? '<ul class="mind-wins">' + ins.list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p class="hint">こころのチェックをした日のうち、5問以上解いた日(' + ins.days + '日)で比べています。</p>' : '<p class="muted">こころのチェックと勉強の記録がたまると、「よく眠れた日は正答率が高い」など、あなただけの傾向がここに出ます(目安:2週間ほど)。</p>') + '</section>';
@@ -522,13 +734,14 @@ WPS.Mind = (function () {
   var TALK_TOOL = { exam: ['本番の心の準備', '#mind/exam'], write: ['10分 書き出す', '#mind/write'], breath: ['1分 呼吸する', '#mind/breath'], think: ['考えを整理する', '#mind/think'], wins: ['できたことを見る', '#mind/wins'],
     lite: ['今週は軽めにする', 'lite'], plan: ['「もし〜なら」を決める', '#mind/plan'], ground: ['5・4・3・2・1', '#mind/ground'], go: ['今日の学習へ', '#home'], values: ['大切なことを書く', '#mind/values'],
     sos: ['相談できるところ', '#mind/sos'], kind: ['自分にやさしく', '#mind/kind'], sleep: ['睡眠の目標', '#mind/sleep'], talkto: ['相談できるところ', '#mind/sos'], week: ['今週のふり返り', '#mind/week'] };
+  var TALK_ACK = { anx: 'そっか、不安なんだね。話してくれてありがとう。', mot: 'やる気が出ないんだね。そういう日は、だれにでもあるよ。', tired: 'つかれているんだね。ここまで、よくがんばってきたね。', low: '自信がなくなっているんだね。そう感じるのは、本気だからこそだよ。', rel: '人とのことで、つらいことがあるんだね。話してくれてありがとう。' };
   function talkPage() {
     var m = data(), path = (m.talkPath || ['start']), node = TALK[path[path.length - 1]] || TALK.start;
-    var hist = path.slice(0, -1).map(function (k, i) { var n = TALK[k], next = path[i + 1], a = (n.a || []).filter(function (x) { return x[1] === next; })[0]; return '<div class="tk-q">' + h(n.q) + '</div>' + (a ? '<div class="tk-a">' + h(a[0]) + '</div>' : ''); }).join('');
+    var hist = path.slice(0, -1).map(function (k, i) { var n = TALK[k], next = path[i + 1], a = (n.a || []).filter(function (x) { return x[1] === next; })[0]; return '<div class="tk-q">' + h(n.q) + '</div>' + (a ? '<div class="tk-a">' + h(a[0]) + '</div>' : '') + (TALK_ACK[next] ? '<div class="tk-q">' + h(TALK_ACK[next]) + '</div>' : ''); }).join('');
     var body;
     if (node.end) {
       var fb = m.fb || {}, ends = node.end.slice().sort(function (x, y) { var fx = fb[x] || { u: 0, d: 0 }, fy = fb[y] || { u: 0, d: 0 }; return (fy.u - fy.d) - (fx.u - fx.d); });
-      body = '<div class="tk-q">' + h(node.say) + '</div><div class="tk-q">こんなことを試してみない?</div><div class="tk-tools">' + ends.map(function (k) { var t = TALK_TOOL[k]; return t[1] === 'lite' ? '<button type="button" class="tk-tool" data-mlite="7">' + t[0] + '</button>' : '<a class="tk-tool" href="' + t[1] + '">' + t[0] + '</a>'; }).join('') + '</div>' +
+      body = '<div class="tk-q">' + h(node.say) + '</div><div class="tk-q">いまの自分に、どれならできそう? 選んだら、次に話すときに「どうだった?」って聞くね。</div><div class="tk-tools">' + ends.map(function (k) { var t = TALK_TOOL[k]; return t[1] === 'lite' ? '<button type="button" class="tk-tool" data-mlite="7" data-tkstep="' + k + '" data-cclabel="' + h(t[0]) + '">' + t[0] + '</button>' : '<a class="tk-tool" href="' + t[1] + '" data-tkstep="' + k + '" data-cclabel="' + h(t[0]) + '">' + t[0] + '</a>'; }).join('') + '</div>' +
         '<div class="btns"><button type="button" class="btn" id="tkReset">はじめから話す</button><a class="btn" href="#mind">こころの部屋へ</a></div>';
     } else body = '<div class="tk-q">' + h(node.q) + '</div><div class="tk-opts">' + node.a.map(function (a) { return '<button type="button" class="tk-opt" data-tk="' + a[1] + '">' + h(a[0]) + '</button>'; }).join('') + '</div>' + (path.length > 1 ? '<button type="button" class="link" id="tkBack">ひとつもどる</button>' : '');
     return '<section class="card mind-talk"><h1>ピンポと話す</h1>' + (C ? C.say('話せる範囲で、近いものを選んでね。正解はないよ。', 'normal', 48) : '') + '<div class="tk-log">' + hist + body + '</div></section>' +
@@ -543,6 +756,7 @@ WPS.Mind = (function () {
     timers.forEach(clearInterval); timers = [];
     var m = data();
     bindHome(view, rerender);
+    bindChat(view, rerender);
     view.querySelectorAll('.mq-face input, .mf-scale input, .mf-tags input').forEach(function (inp) {
       inp.addEventListener('change', function () {
         var g = inp.closest('.mq-faces, .mf-scale, .mf-tags');
@@ -558,8 +772,9 @@ WPS.Mind = (function () {
       m.logs[D.today()] = { m: mv, e: +fd.get('e') || 0, st: +fd.get('st') || 0, sl: +fd.get('sl') || 0, tags: fd.getAll('tags'), note: String(fd.get('note') || '').slice(0, 400), t: Date.now() };
       // 古い記録は120日分だけ残す
       var ks = Object.keys(m.logs).sort(); while (ks.length > 120) delete m.logs[ks.shift()];
+      var cs = chatState(); cs.p = cs.p.filter(function (x) { return typeof x === 'string' && /^f_/.test(x); });
       save(); if (rerender) rerender();
-      setTimeout(function () { var el = document.querySelector('.mc-list'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
+      setTimeout(function () { var el = document.getElementById('ccChat'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
     });
     // 呼吸
     var go = view.querySelector('#brGo');
@@ -586,6 +801,7 @@ WPS.Mind = (function () {
     }
     // ピンポと話す
     view.querySelectorAll('[data-tk]').forEach(function (b) { b.addEventListener('click', function () { m.talkPath = (m.talkPath || ['start']).concat(b.getAttribute('data-tk')); var end = TALK[b.getAttribute('data-tk')]; if (end && end.end) { m.talks = [{ d: D.today(), path: m.talkPath.slice(1) }].concat(m.talks || []).slice(0, 30); } save(); if (rerender) rerender(); }); });
+    view.querySelectorAll('[data-tkstep]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-tkstep'); if (k === 'sos' || k === 'talkto' || k === 'go') return; m.commit = { d: D.today(), text: b.getAttribute('data-cclabel'), k: 'tk_' + k }; save(); }); });
     var tb = view.querySelector('#tkBack'); if (tb) tb.addEventListener('click', function () { m.talkPath = (m.talkPath || ['start']).slice(0, -1); if (!m.talkPath.length) m.talkPath = ['start']; save(); if (rerender) rerender(); });
     var tr = view.querySelector('#tkReset'); if (tr) tr.addEventListener('click', function () { m.talkPath = ['start']; save(); if (rerender) rerender(); });
     // 5・4・3・2・1
