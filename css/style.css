@@ -3464,3 +3464,139 @@ body.tl-full { overflow: hidden; }
 .qx-h b { color: var(--text); font-size: 14px; margin-left: 6px; }
 .qx .btn.small { min-height: 34px; padding: 4px 12px; }
 .wk-min { display: block; font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
+
+/* ========== 教科書:確認問題(別の画面で解いて、終わったら次の単元へ) ========== */
+.bkc { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, var(--primary-weak), var(--card)); border: 1px solid var(--line); }
+.bkc-sm { padding: 12px 14px; margin-bottom: 10px; }
+.bkc-ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: #fff; background: var(--primary); box-shadow: 0 4px 10px rgba(0, 0, 0, .12); }
+.bkc-b { flex: 1; min-width: 0; }
+.bkc-t { margin: 0 0 4px; font-size: 15px; line-height: 1.7; }
+.bkc-s { margin: 0 0 8px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.bkc-r { margin: 0 0 10px; font-size: 13px; }
+.bkc-go { display: inline-flex; align-items: center; gap: 8px; }
+.bkc-go span { font-size: 18px; line-height: 1; }
+.lz-paper { margin-top: 6px; }
+.lz-paper > summary { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 6px 0; }
+/* もどった先のページの上に出す結果 */
+.bkf { border-left: 5px solid var(--warn); }
+.bkf.ok { border-left-color: var(--ok); }
+.bkf-top { display: flex; gap: 12px; align-items: center; }
+.bkf-ic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #fff; background: var(--warn); }
+.bkf.ok .bkf-ic { background: var(--ok); }
+.bkf-h { margin: 0; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.bkf-s { margin: 2px 0 0; color: var(--muted); }
+.bkf-s b { font-size: 24px; color: var(--text); }
+.bkf-m { margin: 10px 0 6px; font-size: 14px; line-height: 1.7; }
+.bkf-w > summary { cursor: pointer; font-weight: 700; color: var(--primary); padding: 4px 0; }
+.bkf-w ol { margin: 6px 0 0; padding-left: 1.3em; }
+.bkf-w li { margin: 0 0 10px; }
+.bkf-w li p { margin: 0 0 2px; line-height: 1.7; overflow-wrap: anywhere; }
+.bkf-a b { color: var(--ok); }
+.bkf-e { font-size: 13px; color: var(--muted); }
+.bkf-l { display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; }
+/* ミニ問題画面 */
+.bkq { max-width: 720px; margin: 0 auto; }
+.bkq-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.bkq-x { font-size: 14px; color: var(--primary); text-decoration: none; font-weight: 700; }
+.bkq-pg { margin-bottom: 12px; }
+.bkq-kind { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.bkq-q { margin: 0 0 14px; font-size: 18px; font-weight: 700; line-height: 1.75; overflow-wrap: anywhere; }
+.bkq-ch { display: grid; gap: 8px; }
+.bkq-c { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; min-height: 52px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+.bkq-c i { flex: none; font-style: normal; font-weight: 700; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: var(--primary-weak); color: var(--primary); }
+.bkq-c span { min-width: 0; overflow-wrap: anywhere; line-height: 1.6; }
+.bkq-c:not(:disabled):hover, .bkq-c:focus-visible { border-color: var(--primary); }
+.bkq-c.ok { border-color: var(--ok); background: var(--ok-weak); }
+.bkq-c.ng { border-color: var(--ng); background: var(--ng-weak); }
+.bkq-c.dim { opacity: .55; }
+.bkq-c:disabled { cursor: default; }
+.bkq-hint { font-size: 13px; color: var(--muted); }
+.bkq-show { width: 100%; }
+.bkq-fb { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); line-height: 1.75; }
+.bkq-fb.ok { background: var(--ok-weak); border-color: var(--ok); }
+.bkq-fb.ng { background: var(--ng-weak); border-color: var(--ng); }
+.bkq-fb > b { display: block; font-size: 16px; margin-bottom: 4px; }
+.bkq-fb p { margin: 4px 0; overflow-wrap: anywhere; }
+.bkq-ask { margin: 14px 0 6px; font-weight: 700; }
+.bkq-self { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bkq-next { width: 100%; margin-top: 14px; }
+
+/* ========== 教科書の本棚:革装・金箔の表紙と、ウォールナットの書棚 ========== */
+/* 表紙(教科の色を深くして革の色に。金の二重枠・紋章・金箔の題字) */
+.bk-cover.lx { --gold: #e6c574; --gold-d: #a9842f; border-left: 0; padding: 9% 8% 8% 17%; border-radius: 2px 6px 6px 2px; color: var(--gold);
+  background: #22263a;
+  background:
+    radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, .10), transparent 60%),
+    radial-gradient(90% 60% at 80% 110%, rgba(0, 0, 0, .35), transparent 70%),
+    repeating-radial-gradient(circle at 37% 41%, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
+    linear-gradient(150deg, color-mix(in srgb, var(--c) 60%, #0b0b14), color-mix(in srgb, var(--c) 38%, #05050a));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 16px rgba(0, 0, 0, .45), 0 2px 3px rgba(0, 0, 0, .35); }
+.bk-cover.lx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .13) 48%, transparent 58%); pointer-events: none; }
+.bk-cover.lx .lx-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 11%; pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 15%, rgba(230, 197, 116, .55) 15% 16.2%, transparent 16.2% 30%, rgba(230, 197, 116, .55) 30% 31.2%, transparent 31.2% 69%, rgba(230, 197, 116, .55) 69% 70.2%, transparent 70.2% 84%, rgba(230, 197, 116, .55) 84% 85.2%, transparent 85.2%),
+    linear-gradient(90deg, rgba(0, 0, 0, .45), rgba(255, 255, 255, .10) 55%, rgba(0, 0, 0, .35)); }
+.bk-cover.lx .lx-frame { position: absolute; top: 6%; bottom: 5%; left: 16%; right: 7%; border: 1px solid rgba(230, 197, 116, .85); border-radius: 2px; pointer-events: none;
+  background:
+    radial-gradient(circle at 0 0, var(--gold) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 100% 0, var(--gold) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 0 100%, var(--gold) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 100% 100%, var(--gold) 0 2px, transparent 2.5px); }
+.bk-cover.lx .lx-frame::before { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(230, 197, 116, .4); border-radius: 1px; }
+.bk-cover.lx .lx-edge { position: absolute; right: 0; top: 2%; bottom: 2%; width: 2px; background: repeating-linear-gradient(180deg, #f3dfa0 0 1px, #b8903a 1px 2px); opacity: .7; pointer-events: none; }
+.bk-cover.lx .bk-top { position: relative; z-index: 1; margin: 0; color: rgba(230, 197, 116, .9); font-size: 5.5px; font-weight: 700; letter-spacing: .22em; white-space: nowrap; }
+.bk-cover.lx .lx-orn { position: relative; z-index: 1; width: 38%; color: var(--gold); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55)); }
+.bk-cover.lx b { position: relative; z-index: 1; color: #ecd08a; font-size: 11px; font-weight: 700; letter-spacing: .06em; line-height: 1.35;
+  background: linear-gradient(180deg, #fff4cc 0%, #ecd08a 38%, #b98d33 52%, #f2da94 78%, #c9a04a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)); }
+.bk-cover.lx small { position: relative; z-index: 1; color: rgba(236, 208, 138, .92); font-size: 6.5px; letter-spacing: .25em; padding: 1px 6px 0; border-top: 1px solid rgba(230, 197, 116, .5); }
+.bk-cover.lx.big { padding: 30px 22px 22px 44px; border-radius: 3px 10px 10px 3px; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .12), 0 22px 36px rgba(0, 0, 0, .5), 0 4px 8px rgba(0, 0, 0, .35); }
+.bk-cover.lx.big .bk-top { font-size: 9px; } .bk-cover.lx.big b { font-size: 1.45rem; letter-spacing: .12em; } .bk-cover.lx.big small { font-size: .72rem; padding: 3px 12px 0; }
+.bk-cover.lx.big .lx-frame::before { inset: 5px; } .bk-cover.lx.big .lx-edge { width: 4px; }
+.bk-cover.lx.big .lx-frame { background:
+    radial-gradient(circle at 0 0, var(--gold) 0 3.5px, transparent 4px), radial-gradient(circle at 100% 0, var(--gold) 0 3.5px, transparent 4px),
+    radial-gradient(circle at 0 100%, var(--gold) 0 3.5px, transparent 4px), radial-gradient(circle at 100% 100%, var(--gold) 0 3.5px, transparent 4px); }
+.bk-cover.lx .lx-sub { position: relative; z-index: 1; margin-top: -4%; font-style: normal; font-size: 6px; line-height: 1.4; letter-spacing: .04em; color: rgba(236, 208, 138, .85); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+.bk-cover.lx.lx-long b { font-size: 9px; letter-spacing: .02em; }
+.bk-cover.lx.big .lx-sub { font-size: .68rem; } .bk-cover.lx.big.lx-long b { font-size: 1.1rem; letter-spacing: .06em; }
+.bk-cover.lx b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; text-align: center; }
+@media (min-width: 761px) { .bk-cover.lx .bk-top { font-size: 6px; } .bk-cover.lx b { font-size: 12px; } .bk-cover.lx.lx-long b { font-size: 10px; } .bk-cover.lx small { font-size: 7px; } .bk-cover.lx .lx-sub { font-size: 6.5px; } }
+
+/* 書棚(濃いウォールナット・真ちゅうの銘板・上からの照明) */
+.bk-shelf.ws-card { background: #1c120b; border: 1px solid #3b2617; box-shadow: 0 10px 30px rgba(20, 10, 3, .35); overflow: hidden; }
+.bk-shelf .wshelf { --bar: #20140c; border-radius: 0 0 14px 14px; }
+.bk-shelf .ws-h { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 11px 16px 10px; background: linear-gradient(180deg, #3a2414, #24160c); box-shadow: inset 0 -1px 0 rgba(230, 197, 116, .35), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.bk-shelf .ws-h::before, .bk-shelf .ws-h::after { content: ""; flex: 1; max-width: 72px; height: 1px; }
+.bk-shelf .ws-h::before { order: 0; background: linear-gradient(90deg, transparent, rgba(230, 197, 116, .7)); }
+.bk-shelf .ws-h::after { order: 3; background: linear-gradient(90deg, rgba(230, 197, 116, .7), transparent); }
+/* 教科名は真ちゅうの銘板(両はしに小さな鋲) */
+.bk-shelf .ws-pl { order: 1; padding: 3px 18px 2px; border-radius: 3px; color: #3a2608; font-family: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif; font-size: .92rem; letter-spacing: .3em; text-indent: .3em; text-shadow: 0 1px 0 rgba(255, 246, 214, .65); white-space: nowrap;
+  background: radial-gradient(circle at 7px 50%, #7a5a22 0 1.6px, transparent 2.2px), radial-gradient(circle at calc(100% - 7px) 50%, #7a5a22 0 1.6px, transparent 2.2px), linear-gradient(180deg, #f6e3a6, #d9b45e 45%, #b48a34 55%, #e9cf86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .6); }
+.bk-shelf .ws-h > small { order: 2; color: rgba(236, 208, 138, .8); font-size: .72rem; letter-spacing: .08em; white-space: nowrap; }
+.bk-shelf .ws-board { scroll-padding-inline: 16px;
+  background:
+    radial-gradient(60% 120% at 50% -20%, rgba(255, 214, 150, .16), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .14) 0 2px, transparent 2px 11px, rgba(255, 220, 170, .035) 11px 13px, transparent 13px 29px),
+    linear-gradient(180deg, #1a0f08, #2b1a0e 35%, #3a2414); }
+.bk-shelf .ws-row::after { height: 16px; background: linear-gradient(180deg, #d9b45e 0 1px, #6b4425 1px, #4a2d17 55%, #2a190c); box-shadow: 0 5px 10px rgba(0, 0, 0, .5); }
+.bk-shelf .ws-t { color: #f1e2bf; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); font-family: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif; letter-spacing: .04em; }
+.bk-shelf .ws-n { color: rgba(241, 226, 191, .75); text-shadow: none; }
+.bk-shelf .ws-prog { height: 4px; background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1px rgba(230, 197, 116, .18); }
+.bk-shelf .ws-prog i { background: linear-gradient(90deg, #b48a34, #f2da94); }
+.bk-shelf .ws-book .bk-cover { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 14px rgba(0, 0, 0, .6), 0 2px 3px rgba(0, 0, 0, .45); }
+.bk-shelf .ws-book:hover .bk-cover, .bk-shelf .ws-book:focus-visible .bk-cover { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 18px 24px rgba(0, 0, 0, .6), 0 0 0 1px rgba(230, 197, 116, .5); }
+.bk-shelf .ws-book:focus-visible { outline: 2px solid #e6c574; outline-offset: 4px; border-radius: 4px; }
+@media (min-width: 761px) { .bk-shelf .ws-book::after { background: linear-gradient(180deg, #d9b45e 0 1px, #6b4425 1px, #4a2d17 55%, #2a190c); box-shadow: 0 5px 10px rgba(0, 0, 0, .5); } }
+/* ダークモードでも書棚の文字はクリーム色のまま */
+:root[data-theme="dark"] .bk-shelf .ws-t, :root[data-theme="dark"] .bk-shelf .ws-n { color: #f1e2bf; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bk-shelf .ws-t, :root:not([data-theme="light"]) .bk-shelf .ws-n { color: #f1e2bf; } }
+/* 本の扉:暗い台の上に表紙を照らして置く */
+.bk-page.bk-front { background: radial-gradient(70% 80% at 50% 0%, #4a3220, #1c120b 75%); border-color: #3b2617; padding: 22px 16px 18px; }
+.bk-page.bk-front .muted { color: rgba(241, 226, 191, .8); }
+.bk-page.bk-front .bk-cover.big { margin: 6px auto 14px; }
+@media (prefers-reduced-motion: reduce) { .bk-shelf .ws-book:hover .bk-cover { transform: none; } }
+/* 教科書の上のバー(本棚へ・しおり)も書棚の色に合わせる */
+.bk-tb { background: linear-gradient(180deg, #2e1d10, #1c120b); box-shadow: inset 0 -1px 0 rgba(230, 197, 116, .35); }
+.bk-tb a { color: #ecd08a; } .bk-tb b { color: #f1e2bf; font-family: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif; letter-spacing: .06em; }
+.bk-bmb { color: #ecd08a; } .bk-bmb.on { color: #ffd84d; }

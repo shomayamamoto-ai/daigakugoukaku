@@ -85,7 +85,7 @@ WPS.makeBooks = function (ctx) {
       return '<li><a href="' + h(v.url) + '" target="_blank" rel="noopener"><b>' + h(v.title) + '</b><small>' + h(v.channel || 'YouTube') + (v.topic ? '・' + h(v.topic) : '') + '</small>' + (v.note ? '<span>' + h(v.note) + '</span>' : '') + '</a></li>';
     }).join('') + '</ul><p class="hint">YouTube が開きます。動画は各チャンネルの見解なので、教科書や志望校の情報と合わせて使いましょう。</p></section>';
     if (pg.points && pg.points.length) html += sec('入試で問われるポイント', 'tb-pts') + '<ul class="bullets">' + pg.points.map(function (x) { return '<li>' + rt(x) + '</li>'; }).join('') + '</ul></section>';
-    if (pg.check && pg.check.length) html += sec('確認テスト') + '<p class="muted small">問いを読んで答えを考えてから、タップして確かめましょう。</p><ol class="tb-check">' + pg.check.map(function (q) { return '<li><details><summary>' + rt(q[0]) + '</summary><p>答え:<b>' + h(q[1]) + '</b></p></details></li>'; }).join('') + '</ol></section>';
+    if (pg.check && pg.check.length) { var tnx = nextOf(b, id), trec = chkRec(id + ':tb'); html += sec('確認テスト', 'bkc-sec') + '<div class="bkc"><div class="bkc-ic" aria-hidden="true">✎</div><div class="bkc-b"><p class="bkc-t">このページの確認テストは<b>' + pg.check.length + '問</b>です。</p><p class="bkc-s">問題は別の画面で解きます。終わると、' + (tnx.id ? '次のページ「' + h(tnx.name) + '」' : 'この教科書の目次') + 'へ進みます。</p>' + (trec ? '<p class="bkc-r">前回:<b>' + trec.c + '</b> / ' + trec.n + '問 わかった</p>' : '') + '<a class="btn primary big bkc-go" href="#bkq/' + b.id + '/' + id + '/tb">確認テストを解く(' + pg.check.length + '問)<span aria-hidden="true">›</span></a></div></div></section>'; }
     if (SRC.length) html += sec('出典') + '<ol class="iv-srcs">' + SRC.map(function (x) { return '<li><a href="' + h(x.url) + '" target="_blank" rel="noopener">' + h(x.name) + '</a></li>'; }).join('') + '</ol></section>';
     var rel = (pg.related || []).map(tbLink).filter(Boolean);
     if (rel.length) html += sec('あわせて読む') + '<div class="tb-rels">' + rel.join('') + '</div></section>';
@@ -126,12 +126,17 @@ WPS.makeBooks = function (ctx) {
   function readCount(b) { var r = B().read; return b.units.filter(function (id) { return r[id]; }).length; }
 
   // 表紙(科目の色と、図形の模様)
+  // 表紙:革装・金箔押しの装丁(教科の色を深い色にして使う)。左に背の飾り、右に紙の小口
   function cover(b, big) {
     var col = subjInfo(b.subj).color || '#1146d6';
-    var seed = 0; for (var i = 0; i < b.id.length; i++) seed = (seed * 31 + b.id.charCodeAt(i)) % 997;
-    var rot = seed % 4 * 90, shapes = '';
-    for (var k = 0; k < 6; k++) { var x = 20 + (k % 3) * 22, y = 18 + Math.floor(k / 3) * 22 + (k % 2) * 8; shapes += '<rect x="' + x + '" y="' + y + '" width="20" height="20" rx="2" fill="' + (k % 2 ? col : '#e8a7a0') + '" opacity="' + (k % 2 ? .9 : .75) + '" transform="rotate(' + (25 + rot) + ' ' + (x + 10) + ' ' + (y + 10) + ')"/>'; }
-    return '<div class="bk-cover' + (big ? ' big' : '') + '" style="--c:' + col + '"><p class="bk-top">Aqualium テキスト</p><svg viewBox="0 0 110 80" aria-hidden="true">' + shapes + '</svg><b>' + h(b.name) + '</b><small>' + h((subjInfo(b.subj).name || '')) + '</small></div>';
+    var stage = b.stage === 'jh' ? '中学' : b.tb || b.extra ? '' : '高校';
+    var orn = '<svg class="lx-orn" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="32" cy="32" r="22.5" fill="none" stroke="currentColor" stroke-width=".8"/>' +
+      '<path d="M18 40c4-1 8-1 14 2 6-3 10-3 14-2V24c-4-1-8-1-14 2-6-3-10-3-14-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 26v16" stroke="currentColor" stroke-width="1.2"/>' +
+      '<path d="M32 9l1.6 3.2 3.5.5-2.5 2.5.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.5 3.5-.5z" fill="currentColor"/></svg>';
+    // 題字は「本の名前」だけを大きく。かっこの中(範囲など)は小さな副題に分ける
+    var nm = String(b.name).replace(/^[^:：]{1,6}[:：]/, ''), m = /^(.+?)[（(](.+)[)）]$/.exec(nm), main = (m ? m[1] : nm).replace(/^中学\s*/, '').trim() || nm, sub = m ? m[2] : '';
+    return '<div class="bk-cover lx' + (big ? ' big' : '') + (main.length > 9 ? ' lx-long' : '') + '" style="--c:' + col + '"><span class="lx-spine" aria-hidden="true"></span><span class="lx-frame" aria-hidden="true"></span>' +
+      '<p class="bk-top">AQUALIUM' + (stage ? ' ・ ' + stage : '') + '</p>' + orn + '<b>' + h(main) + '</b>' + (sub ? '<i class="lx-sub">' + h(sub) + '</i>' : '') + '<small>' + h((subjInfo(b.subj).name || '')) + '</small><span class="lx-edge" aria-hidden="true"></span></div>';
   }
 
   /* ---------- 本棚 ---------- */
@@ -156,7 +161,7 @@ WPS.makeBooks = function (ctx) {
     // 木の本棚:教科ごとに1段。段の上に教科名の帯、本は表紙を立てて並べる
     var rowsB = SUBJ_ORDER.map(function (k) { return [k, list.filter(function (b) { return b.subj === k; })]; }).filter(function (r) { return r[1].length; });
     html += '<section class="card ws-card bk-shelf">' + (list.length ? '<div class="wshelf">' + rowsB.map(function (r) {
-      return '<div class="ws-row"><h3 class="ws-h">' + h(subjInfo(r[0]).name || r[0]) + '<small>' + r[1].length + '冊</small></h3><div class="ws-board">' + r[1].map(function (b) {
+      return '<div class="ws-row"><h3 class="ws-h"><span class="ws-pl">' + h(subjInfo(r[0]).name || r[0]) + '</span><small>' + r[1].length + '冊</small></h3><div class="ws-board">' + r[1].map(function (b) {
         var n = readCount(b), pc = Math.round(n / b.units.length * 100);
         return '<a class="bk-item ws-book" href="#books/' + b.id + '" aria-label="' + h(b.name) + '(' + b.units.length + '単元・読んだ ' + n + ')"><p class="ws-t">' + h(b.short || b.name) + '</p>' + cover(b) +
           '<span class="ws-prog" title="読んだ ' + n + ' / ' + b.units.length + '"><i style="width:' + pc + '%"></i></span><small class="ws-n">' + b.units.length + (b.extra ? 'ページ' : '単元') + (n ? '・' + pc + '%' : '') + '</small></a>';
@@ -230,6 +235,100 @@ WPS.makeBooks = function (ctx) {
     }
     return out;
   }
+  /* ---------- 確認問題:別の画面で解いて、終わったら次の単元(ページ)へ ---------- */
+  function nextOf(b, id) {
+    var i = b.units.indexOf(id), nid = i >= 0 ? b.units[i + 1] : null, nm = '';
+    if (nid) nm = WPS.UNIT_MAP[nid] ? WPS.UNIT_MAP[nid].name : (b.pages && b.pages[nid] ? b.pages[nid].name : '');
+    return { id: nid || null, name: nm, href: nid ? '#books/' + b.id + '/' + nid : '#books/' + b.id };
+  }
+  // 確認問題は5問:例題の3問(基本・標準・発展)+ その単元の問題から足す
+  function checkIds(u) {
+    var ids = examples(u).map(function (q) { return q.id; });
+    var rest = (ctx.shuffle ? ctx.shuffle(u.questions.slice()) : u.questions.slice()).map(function (q) { return q.id; }).filter(function (x) { return ids.indexOf(x) < 0; });
+    while (ids.length < 5 && rest.length) ids.push(rest.shift());
+    for (var k = 0; ids.length < 5 && u.hasGen && k < 6; k++) { var g = WPS.genId(u.id); if (ids.indexOf(g) < 0) ids.push(g); }
+    return ids.slice(0, 5);
+  }
+  function chkRec(key) { var c = B().chk || {}; return c[key] || null; }
+  // 確認問題の結果は、もどった先のページの上に1回だけ出す
+  function flash(f) {
+    if (S.isView()) return;
+    var bb = B(); f.t = Date.now(); bb.flash = f;
+    if (f.unit) { bb.chk = bb.chk || {}; bb.chk[f.unit + ':q'] = { c: f.c, n: f.n, t: f.t }; }
+    S.save();
+  }
+  function flashHTML(arg) {
+    var f = B().flash; if (!f || f.to !== '#books/' + arg || Date.now() - f.t > 30 * 60000) return '';
+    var ok = f.n && f.c / f.n >= 0.8;
+    return '<section class="card bkf' + (ok ? ' ok' : '') + '" role="status"><div class="bkf-top"><span class="bkf-ic" aria-hidden="true">' + (ok ? '★' : '✎') + '</span><div><p class="bkf-h">' + h(f.title) + ' おつかれさま!</p>' +
+      '<p class="bkf-s"><b>' + f.c + '</b> / ' + f.n + '問 ' + (f.kind === 'self' ? 'わかった' : '正解') + '</p></div></div>' +
+      '<p class="bkf-m">' + (ok ? 'よくできました。このまま、この単元を読み進めましょう。' : 'まちがえた問題を見直してから進むと、もっと身につきます。') + '</p>' +
+      (f.wrong && f.wrong.length ? '<details class="bkf-w"><summary>まちがえた問題を見直す(' + f.wrong.length + '問)</summary><ol>' + f.wrong.map(function (w) { return '<li><p>' + rt(w[0]) + '</p><p class="bkf-a">答え:<b>' + rt(w[1]) + '</b></p>' + (w[2] ? '<p class="bkf-e">' + rt(w[2]) + '</p>' : '') + '</li>'; }).join('') + '</ol></details>' : '') +
+      '<p class="bkf-l"><a href="' + h(f.from) + '">‹ 前のページにもどる</a>' + (f.kind === 'quiz' ? '<a href="#result">結果をくわしく見る</a>' : '') + '</p></section>';
+  }
+  // ミニ問題画面(単元まとめテスト・教科書の確認テスト)。選択肢があれば選んで自動で丸つけ、なければ答えを見て自分で○×
+  var bq = null;
+  function letterIdx(a, n) { var m = String(a || '').match(/^\s*([A-Da-d])(?![A-Za-z])/); var k = m ? 'abcd'.indexOf(m[1].toLowerCase()) : -1; return k >= 0 && k < n ? k : -1; }
+  function bqItems(b, pid, kind) {
+    if (kind === 'tb') { var pg = (WPS.TB_PAGES || {})[pid]; return pg ? { title: pg.title, items: (pg.check || []).map(function (c) { return { q: c[0], a: c[1] }; }) } : null; }
+    var L = (WPS.LESSONS || {})[pid], u = WPS.UNIT_MAP[pid]; if (!L) return null;
+    return { title: u ? u.name : '', items: (L.test || []).map(function (t) {
+      var ch = t.choices && t.choices.length >= 2 ? t.choices : null, k = ch ? letterIdx(t.a, ch.length) : -1;
+      return { q: t.q, choices: k >= 0 ? ch : null, ans: k, a: k >= 0 ? ch[k] : t.a, exp: t.exp || '' };
+    }) };
+  }
+  function renderQ(arg) {
+    var p = (arg || '').split('/'), b = bookOf(p[0]), pid = p[1], kind = p[2] === 'tb' ? 'tb' : 'test';
+    if (!b || !pid) return '<section class="card"><p>問題が見つかりませんでした。</p><a class="btn" href="#books">本棚へ</a></section>';
+    if (kind === 'tb' && !(WPS.TB_PAGES || {})[pid]) { loadTb(b.id, pid); return '<section class="card bk-loading" aria-busy="true"><p>問題を読み込んでいます…</p></section>'; }
+    if (kind === 'test' && !lessonReady(pid)) { loadLesson(pid); return '<section class="card bk-loading" aria-busy="true"><p>問題を読み込んでいます…</p></section>'; }
+    if (!bq || bq.key !== arg) {
+      var d = bqItems(b, pid, kind); if (!d || !d.items.length) return '<section class="card"><p>このページには問題がありません。</p><a class="btn" href="#books/' + b.id + '/' + pid + '">教科書にもどる</a></section>';
+      bq = { key: arg, b: b, pid: pid, kind: kind, title: d.title, items: d.items, i: 0, c: 0, pick: -1, shown: false, done: false, wrong: [] };
+    }
+    var it = bq.items[bq.i], n = bq.items.length, last = bq.i === n - 1, nx = nextOf(b, pid), judged = it.choices ? bq.pick >= 0 : bq.done;
+    var html = '<div class="bkq"><div class="bkq-top"><a href="#books/' + b.id + '/' + pid + '" class="bkq-x">‹ 教科書にもどる</a><b>' + (bq.i + 1) + ' / ' + n + '</b></div>' +
+      '<div class="progress bkq-pg"><i style="width:' + Math.round(bq.i / n * 100) + '%"></i></div>' +
+      '<section class="card bkq-card"><p class="bkq-kind">' + h(kind === 'tb' ? '確認テスト' : '単元まとめテスト') + '・' + h(bq.title) + '</p><p class="bkq-q">' + rt(it.q) + '</p>';
+    if (it.choices) {
+      html += '<div class="bkq-ch">' + it.choices.map(function (c, k) {
+        var cls = !judged ? '' : k === it.ans ? ' ok' : k === bq.pick ? ' ng' : ' dim';
+        return '<button type="button" class="bkq-c' + cls + '" data-bqc="' + k + '"' + (judged ? ' disabled' : '') + '><i>' + 'ABCD'[k] + '</i><span>' + rt(c) + '</span></button>';
+      }).join('') + '</div>';
+      if (judged) html += '<div class="bkq-fb ' + (bq.pick === it.ans ? 'ok' : 'ng') + '"><b>' + (bq.pick === it.ans ? '○ 正解' : '✕ 不正解') + '</b><p>答え:<b>' + 'ABCD'[it.ans] + ' ' + rt(it.a) + '</b></p>' + (it.exp ? paras(it.exp) : '') + '</div>';
+    } else if (!bq.shown) {
+      html += '<p class="bkq-hint">答えを頭の中(または紙)で考えてから、「答えを見る」を押しましょう。</p><button type="button" class="btn primary big bkq-show" data-bq="show">答えを見る</button>';
+    } else {
+      html += '<div class="bkq-fb"><p>答え:<b>' + rt(it.a) + '</b></p>' + (it.exp ? paras(it.exp) : '') + '</div>' +
+        (bq.done ? '' : '<p class="bkq-ask">あなたの答えは合っていましたか?</p><div class="bkq-self"><button type="button" class="btn primary" data-bq="ok">○ わかった</button><button type="button" class="btn" data-bq="ng">✕ まだ</button></div>');
+    }
+    if (judged) html += '<button type="button" class="btn primary big bkq-next" data-bq="next">' + (last ? (nx.id ? 'おわり!次の単元「' + h(nx.name) + '」へ ›' : 'おわり!目次へ ›') : '次の問題へ ›') + '</button>';
+    return html + '</section></div>';
+  }
+  function afterQ(arg) {
+    var view = document.getElementById('view'); if (!bq || bq.key !== arg) return;
+    var it = bq.items[bq.i];
+    view.querySelectorAll('[data-bqc]').forEach(function (x) { x.addEventListener('click', function () {
+      if (bq.pick >= 0) return; bq.pick = +x.getAttribute('data-bqc');
+      if (bq.pick === it.ans) bq.c++; else bq.wrong.push([it.q, 'ABCD'[it.ans] + ' ' + it.a, it.exp]);
+      ctx.render();
+    }); });
+    view.querySelectorAll('[data-bq]').forEach(function (x) { x.addEventListener('click', function () {
+      var k = x.getAttribute('data-bq');
+      if (k === 'show') bq.shown = true;
+      else if (k === 'ok' || k === 'ng') { bq.done = true; if (k === 'ok') bq.c++; else bq.wrong.push([it.q, it.a, it.exp]); }
+      else if (k === 'next') {
+        if (bq.i < bq.items.length - 1) { bq.i++; bq.pick = -1; bq.shown = false; bq.done = false; window.scrollTo(0, 0); }
+        else {
+          var nx = nextOf(bq.b, bq.pid), from = '#books/' + bq.b.id + '/' + bq.pid;
+          if (!S.isView()) { var bb = B(); bb.chk = bb.chk || {}; bb.chk[bq.pid + ':' + bq.kind] = { c: bq.c, n: bq.items.length, t: Date.now() }; }
+          flash({ to: nx.href, from: from, title: bq.title, c: bq.c, n: bq.items.length, kind: bq.kind === 'tb' ? 'self' : 'choice', wrong: bq.wrong });
+          bq = null; location.hash = nx.href; return;
+        }
+      }
+      ctx.render();
+    }); });
+  }
   function page(b, id) {
     var u = WPS.UNIT_MAP[id], i = b.units.indexOf(id), prev = b.units[i - 1], next = b.units[i + 1];
     var ch = b.chapters.filter(function (c) { return c.units.indexOf(id) >= 0; })[0], bm = !!B().bm[id];
@@ -271,9 +370,9 @@ WPS.makeBooks = function (ctx) {
         return '<li><p class="lz-dq"><em class="lv' + (d.lv || 1) + '">' + ['', '基本', '標準', '発展'][d.lv || 1] + '</em>' + rt(d.q) + '</p><details><summary>答えと解き方</summary><p class="lz-da">答え:<b>' + rt(d.a) + '</b></p>' + paras(d.exp) + (WPS.wordNoteHTML ? WPS.wordNoteHTML(WPS.noteTerm(d.q)) : '') + '</details></li>';
       }).join('') + '</ol></section>';
       // 単元まとめテスト(10問)
-      if (L.test && L.test.length) html += sec('単元まとめテスト', 'lz-test') + '<p class="muted small">全' + L.test.length + '問。紙に答えを書いてから、1問ずつ「答え」を開いて丸つけしましょう。8問以上で合格です。</p><ol class="lz-dl lz-tl">' + L.test.map(function (t) {
+      if (L.test && L.test.length) html += sec('単元まとめテスト', 'lz-test') + '<div class="bkc bkc-sm"><div class="bkc-b"><p class="bkc-t">全' + L.test.length + '問。別の画面で1問ずつ解いて、自動で丸つけします。8割以上で合格です。</p>' + (chkRec(id + ':test') ? '<p class="bkc-r">前回:<b>' + chkRec(id + ':test').c + '</b> / ' + chkRec(id + ':test').n + '問 正解</p>' : '') + '<a class="btn primary bkc-go" href="#bkq/' + b.id + '/' + id + '/test">まとめテストを解く(' + L.test.length + '問)<span aria-hidden="true">›</span></a></div></div><details class="lz-paper"><summary>紙で解く(問題と答えの一覧)</summary><p class="muted small">紙に答えを書いてから、1問ずつ「答え」を開いて丸つけしましょう。</p><ol class="lz-dl lz-tl">' + L.test.map(function (t) {
         return '<li><p class="lz-dq">' + rt(t.q) + '</p>' + (t.choices && t.choices.length ? '<ol class="tl-ch" type="A">' + t.choices.map(function (c) { return '<li>' + rt(c) + '</li>'; }).join('') + '</ol>' : '') + '<details><summary>答え</summary><p class="lz-da">答え:<b>' + rt(t.a) + '</b></p>' + (t.exp ? paras(t.exp) : '') + '</details></li>';
-      }).join('') + '</ol></section>';
+      }).join('') + '</ol></details></section>';
       // 入試の頻出テーマと解法パターン
       if (L.pat && L.pat.length) html += sec('入試の頻出テーマと解法', 'lz-pat') + '<p class="muted small">この単元で入試によく出る問題の「型」と、型ごとの解き方です。問題を見たら、まずどの型かを見分けましょう。</p>' + L.pat.map(function (pt, k) {
         return '<div class="pat-card"><p class="pat-h"><span>型' + (k + 1) + '</span>' + rt(pt.name) + (pt.freq ? '<em>' + h(pt.freq) + '</em>' : '') + '</p>' + (pt.when ? '<p class="pat-w"><b>見分け方</b>' + rt(pt.when) + '</p>' : '') +
@@ -321,14 +420,14 @@ WPS.makeBooks = function (ctx) {
       if (u.prereq && u.prereq.length) html += preLinks(u);
       html += '<p class="lz-wip">この単元の「ゼロから読める解説」は準備中です。</p>';
     }
-    html += sec(L ? '確認問題' : '例題で確かめよう') + (L ? '<p class="muted small">本文を読んだら、解いて確かめましょう。</p>' : '') + ex.map(function (q, k) {
-      return '<div class="bk-board"><div class="bk-bh"><b>' + (L ? '確認問題' : '例題') + (k + 1) + '</b><em>' + ['', '基本', '標準', '発展'][q.level || 1] + '</em></div>' +
-        '<div class="bk-bb"><p class="bk-q">' + h(q.text) + '</p>' + (q.choices && q.choices.length > 2 ? '<ol class="bk-ch4" type="A">' + q.choices.slice().sort().map(function (c) { return '<li>' + h(c) + '</li>'; }).join('') + '</ol>' : '') +
-        '<details><summary>答えと解説を見る</summary><p class="bk-ans">答え:<b>' + h(q.answer) + '</b></p><p class="bk-exp">' + h(q.exp || '') + '</p></details></div></div>';
-    }).join('') + '</section>';
+    var cq = checkIds(u), nx = nextOf(b, id), rec = chkRec(id + ':q');
+    if (cq.length) html += sec('確認問題', 'bkc-sec') + '<div class="bkc"><div class="bkc-ic" aria-hidden="true">✎</div><div class="bkc-b"><p class="bkc-t">読み終えたら、<b>' + cq.length + '問</b>の確認問題で、わかったかを確かめましょう。</p>' +
+      '<p class="bkc-s">問題は別の画面で解きます。終わると、' + (nx.id ? '次の単元「' + h(nx.name) + '」' : 'この教科書の目次') + 'へ進みます。</p>' +
+      (rec ? '<p class="bkc-r">前回:<b>' + rec.c + '</b> / ' + rec.n + '問 正解</p>' : '') +
+      '<button type="button" class="btn primary big bkc-go" data-bkcheck>確認問題を解く(' + cq.length + '問)<span aria-hidden="true">›</span></button></div></div></section>';
     if (u.oral && u.oral.length) html += '<section class="bk-sec"><h2><span>✓</span>説明できるかチェック</h2><p class="muted small">声に出して説明できたら、理解できています。</p><ul class="bk-oral">' + u.oral.map(function (o) { return '<li>' + h(o) + '</li>'; }).join('') + '</ul></section>';
     if (ms.length) html += '<section class="bk-sec bk-mine"><h2><span>!</span>あなたがまちがえた問題</h2>' + ms.map(function (x) { return '<div class="bk-mq"><p>' + h(x.q.text) + '</p><p class="small">正解:<b>' + h(x.q.answer) + '</b>' + (x.a.ch ? '　あなたの答え:' + h(x.a.ch) : '') + '</p></div>'; }).join('') + '</section>';
-    html += '<div class="bk-act"><button type="button" class="btn primary big" id="bkPractice">この単元の問題を解く</button><a class="btn" href="#study/' + id + '">単元の学習ページ</a></div>';
+    html += '<div class="bk-act">' + (cq.length ? '<button type="button" class="btn primary big" id="bkPractice" data-bkcheck>確認問題を解いて次の単元へ</button>' : '') + '<a class="btn" href="#study/' + id + '">単元の学習ページ</a></div>';
     html += '</article><nav class="bk-pn"><a ' + (prev ? 'href="#books/' + b.id + '/' + prev + '"' : 'aria-disabled="true" class="off"') + '>‹ 前の単元</a><a href="#books/' + b.id + '">目次</a><a ' + (next ? 'href="#books/' + b.id + '/' + next + '"' : 'aria-disabled="true" class="off"') + '>次の単元 ›</a></nav></div>';
     return html;
   }
@@ -349,18 +448,18 @@ WPS.makeBooks = function (ctx) {
   function render(arg) {
     var p = (arg || '').split('/'), b = p[0] ? bookOf(p[0]) : null;
     if (b && b.tb && p[1] && b.pages[p[1]]) {
-      if ((WPS.TB_PAGES || {})[p[1]]) return tbPage(b, p[1]);
+      if ((WPS.TB_PAGES || {})[p[1]]) return flashHTML(arg) + tbPage(b, p[1]);
       if (tbFail[b.id]) { tbFail[b.id] = 0; return '<p class="card muted small">本文を読み込めませんでした。通信の状態を確かめて、ページを開き直してください。</p>'; }
       loadTb(b.id, p[1]); return '<section class="card bk-loading" aria-busy="true"><p>テキストを読み込んでいます…</p></section>';
     }
     if (b && b.extra && p[1] && b.pages[p[1]]) return extraPage(b, p[1]);
     if (b && p[1] && WPS.UNIT_MAP[p[1]]) {
       if (!lessonReady(p[1])) { loadLesson(p[1]); return '<section class="card bk-loading" aria-busy="true"><p>テキストを読み込んでいます…</p></section>'; }
-      var out = page(b, p[1]);
+      var out = flashHTML(arg) + page(b, p[1]);
       if (lFail[p[1]] === 1) { lFail[p[1]] = 2; out = '<p class="card muted small">解説の本文を読み込めませんでした。通信の状態を確かめて、ページを開き直してください。</p>' + out; }
       return out;
     }
-    if (b) return toc(b);
+    if (b) return flashHTML(arg) + toc(b);
     return shelf();
   }
   // 読む画面の道具:見出しへジャンプ・進み具合のバー・続きから・読み終わりの記録・文字の大きさ
@@ -418,6 +517,11 @@ WPS.makeBooks = function (ctx) {
   }
   function after(arg) {
     var view = document.getElementById('view'), p = (arg || '').split('/'), b = p[0] ? bookOf(p[0]) : null;
+    if (view.querySelector('.bkf') && B().flash) { delete B().flash; S.save(); }
+    view.querySelectorAll('[data-bkcheck]').forEach(function (x) { x.addEventListener('click', function () {
+      var u = WPS.UNIT_MAP[p[1]]; if (!u || !b) return; var nx = nextOf(b, u.id);
+      ctx.check(checkIds(u), u.name + ' 確認問題', { href: nx.href, from: '#books/' + b.id + '/' + u.id, unit: u.id });
+    }); });
     function re() { var y = window.scrollY; ctx.render(); window.scrollTo(0, y); }
     if (b && b.extra && p[1] && b.pages[p[1]]) { if (b.tb && !(WPS.TB_PAGES || {})[p[1]]) return; if (!S.isView()) { var eb = B(); eb.read[p[1]] = 1; eb.t = eb.t || {}; eb.t[b.id] = Date.now(); S.save(); } return; }
     if (b && p[1] && WPS.UNIT_MAP[p[1]]) {
@@ -451,7 +555,6 @@ WPS.makeBooks = function (ctx) {
       if (!S.isView()) { var bb = B(); bb.last = { b: b.id, u: id }; bb.t = bb.t || {}; bb.t[b.id] = Date.now(); S.save(); }
       readerTools(view, id);
       view.querySelector('#bkBm').addEventListener('click', function () { var m = B().bm; if (m[id]) delete m[id]; else m[id] = Date.now(); S.save(); this.classList.toggle('on', !!m[id]); this.setAttribute('aria-pressed', !!m[id]); });
-      view.querySelector('#bkPractice').addEventListener('click', function () { ctx.practice(id); });
       return;
     }
     if (b) return;
@@ -460,5 +563,5 @@ WPS.makeBooks = function (ctx) {
     var q = view.querySelector('#bkq'), tm;
     q.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { st.q = q.value; re(); var el = document.getElementById('bkq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 250); });
   }
-  return { render: render, after: after };
+  return { render: render, after: after, renderQ: renderQ, afterQ: afterQ, flash: flash };
 };

@@ -160,11 +160,11 @@
     }
     var fn = {
       home: hubHome, onboard: renderOnboard, test: hubTest, quiz: renderQuiz, result: renderResult,
-      study: renderStudy, jtest: renderJtest, roadmap: renderRoadmap, cards: renderCards, tutor: renderTutor, mind: renderMind,
+      study: renderStudy, jtest: renderJtest, bkq: renderBkq, roadmap: renderRoadmap, cards: renderCards, tutor: renderTutor, mind: renderMind,
       memo: renderMemo, settings: renderSettings, share: renderShared, cloud: renderShared, records: renderRecords, parent: renderParent, univ: renderUniv, words: renderWords, exam: renderExam, timer: renderTimer, vocab: renderVocab, ronjutsu: renderRon, iq: renderIq, whq: renderWhq, jhq: renderJhq, search: renderSearch, mock: renderMock, ctest: renderCtest, map: renderMap, books: renderBooks, etrain: renderEtrain, torokko: TK.render
     }[route] || renderHome;
-    var band = (route === 'cards' && deck) || route === 'quiz' || (route === 'vocab' && VT.inMode && VT.inMode()) || (route === 'ronjutsu' && RJ.inMode()) || (route === 'whq' && WQ.inMode()) || (route === 'iq' && parts[1] && iqInst(parts[1]) && iqInst(parts[1]).inMode()) || (route === 'jhq' && JQ.inMode()) || (route === 'mock' && MK.inMode()) || (route === 'ctest' && CT.inMode()) || (route === 'etrain' && ET.inMode()) || (route === 'torokko' && TK.inMode()) ? '' : pageBand(route === 'test' ? 'home' : route);
-    var arg = route === 'books' ? parts.slice(1).join('/') : parts[1];
+    var band = (route === 'cards' && deck) || route === 'quiz' || route === 'bkq' || (route === 'vocab' && VT.inMode && VT.inMode()) || (route === 'ronjutsu' && RJ.inMode()) || (route === 'whq' && WQ.inMode()) || (route === 'iq' && parts[1] && iqInst(parts[1]) && iqInst(parts[1]).inMode()) || (route === 'jhq' && JQ.inMode()) || (route === 'mock' && MK.inMode()) || (route === 'ctest' && CT.inMode()) || (route === 'etrain' && ET.inMode()) || (route === 'torokko' && TK.inMode()) ? '' : pageBand(route === 'test' ? 'home' : route);
+    var arg = route === 'books' || route === 'bkq' ? parts.slice(1).join('/') : parts[1];
     view.innerHTML = noEmoji((route === 'books' && arg ? '' : band) + fn(arg));
     if (fn.after) fn.after(arg);
     pageTools();
@@ -1001,9 +1001,14 @@
   };
 
   // まだ正解できていない「間違えた問題」(新しい順)。同じ問題を後で正解していれば外す
-  var BK = WPS.makeBooks({ h: h, render: render, toast: toast, stats: function () { return A.allStats(); }, practice: function (id) { var u = WPS.UNIT_MAP[id]; var ids = shuffle(unitSet(u)).slice(0, 5); if (!ids.length) { toast('この単元の問題がまだありません'); return; } startQuiz(ids, 'study', u.name + 'の練習'); } });
+  var BK = WPS.makeBooks({ h: h, render: render, toast: toast, shuffle: shuffle, stats: function () { return A.allStats(); },
+    practice: function (id) { var u = WPS.UNIT_MAP[id]; var ids = shuffle(unitSet(u)).slice(0, 5); if (!ids.length) { toast('この単元の問題がまだありません'); return; } startQuiz(ids, 'study', u.name + 'の練習'); },
+    // 教科書の確認問題:ふつうの問題画面で解き、終わったら ret.href(次の単元のページ)へもどる
+    check: function (ids, title, ret) { if (!ids.length) { toast('この単元の問題がまだありません'); return; } startQuiz(ids, 'book', title); quiz.ret = ret; } });
   function renderBooks(arg) { return BK.render(arg); }
   renderBooks.after = function (arg) { BK.after(arg); };
+  function renderBkq(arg) { return BK.renderQ(arg); }
+  renderBkq.after = function (arg) { BK.afterQ(arg); };
   var MK = WPS.makeMock({ h: h, toast: toast, shuffle: shuffle, render: render, levelPick: levelPick, diffOf: diffOf, confirm: function (msg, fn, lab) { ask(msg, lab, fn); } });
   var CT = WPS.makeCtest({ h: h, toast: toast, shuffle: shuffle, render: render, confirm: function (msg, fn, lab) { ask(msg, lab, fn); } });
   function renderCtest() { return CT.render(); }
@@ -1443,6 +1448,13 @@
     quiz.sec = Math.round((Date.now() - (quiz.t0 || Date.now())) / 1000);
     showMsgs(WPS.Quest.onSession(n0, c0)); jukuFinish(quiz); S.save();
     lastResult = quiz;
+    if (quiz.ret && !S.isView()) {
+      var rt0 = quiz.ret;
+      BK.flash({ to: rt0.href, from: rt0.from, title: quiz.title, unit: rt0.unit, c: c0, n: n0, kind: 'quiz', wrong: quiz.results.filter(function (x) { return !x.ok; }).map(function (x) { var q = WPS.Q(x.q); return q ? [q.text, String(q.answer), q.exp || ''] : null; }).filter(Boolean) });
+      quiz = null;
+      go(rt0.href);
+      return;
+    }
     quiz = null;
     go('#result');
   }
