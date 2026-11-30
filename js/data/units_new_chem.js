@@ -1,6 +1,6 @@
 /*
  * 化学(4単位)の単元定義。このアプリのオリジナル。
- * 理論化学(c4_state〜c4_redox:高2)・無機化学(c4_inorg)・有機化学(c4_org・c4_poly:高3)。
+ * 理論化学(c4_state〜c4_redox:高2)・無機化学・有機化学(c4_org・c4_poly:高3)。
  */
 (function () {
   [
