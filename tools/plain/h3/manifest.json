@@ -1,0 +1,89 @@
+[
+ {
+  "name": "g01",
+  "subj": "eng",
+  "n": 4,
+  "ids": [
+   "e_h6",
+   "ex_eng",
+   "e_emph",
+   "hd_eng"
+  ]
+ },
+ {
+  "name": "g02",
+  "subj": "jpn",
+  "n": 7,
+  "ids": [
+   "hd_jpn",
+   "hd_info",
+   "kt_ron",
+   "kt_bun",
+   "kt_jitsu",
+   "kt_ko",
+   "kt_kan"
+  ]
+ },
+ {
+  "name": "g03",
+  "subj": "math",
+  "n": 8,
+  "ids": [
+   "mx_h3",
+   "hd_m3",
+   "mc_curve",
+   "mc_cplane",
+   "m3_lim",
+   "m3_diff",
+   "m3_int",
+   "mc_matrix"
+  ]
+ },
+ {
+  "name": "g04",
+  "subj": "sci",
+  "n": 6,
+  "ids": [
+   "hd_sci",
+   "b4_dev",
+   "b4_resp",
+   "b4_plant",
+   "b4_eco",
+   "b4_evo"
+  ]
+ },
+ {
+  "name": "g05",
+  "subj": "sci",
+  "n": 6,
+  "ids": [
+   "c4_inorg",
+   "c4_org",
+   "c4_poly",
+   "g4_earth",
+   "g4_plate",
+   "g4_history"
+  ]
+ },
+ {
+  "name": "g06",
+  "subj": "sci",
+  "n": 5,
+  "ids": [
+   "g4_atmos",
+   "g4_space",
+   "p4_elec",
+   "p4_mag",
+   "p4_atom"
+  ]
+ },
+ {
+  "name": "g07",
+  "subj": "soc",
+  "n": 2,
+  "ids": [
+   "hd_jsoc",
+   "hd_wsoc"
+  ]
+ }
+]
