@@ -117,7 +117,7 @@ WPS.QDEEP = WPS.QDEEP || {};
   WPS.glossSlot = function (m) { if (WPS.JGLOSS) return WPS.glossHTML(m); setTimeout(function () { WPS.loadGloss(WPS.fillLazy); }, 0); return '<span class="lazy-slot" data-jgm="' + h(m) + '"></span>'; };
   // 量の多いノートは、起動のあとで読み込む
   WPS.NOTE_FILES = ['qdeep_ejm', 'qdeep_sci', 'qdeep_soc', 'wordnote_jp2', 'wordnote_en_jh', 'wordnote_en_h1', 'wordnote_en_h2', 'wordnote_scisoc'];
-  var state = 0, VER = '20261129a';
+  var state = 0, VER = '20261130a';
   WPS.loadNotes = function () {
     if (state) return; state = 1;
     var files = WPS.NOTE_FILES.slice();
